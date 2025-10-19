@@ -1,0 +1,2173 @@
+[
+  {
+    "nome_tabella": "TKA01",
+    "descrizione": "Tabella di customizing che definisce le aree di controlling.",
+    "campi_principali": [
+      {
+        "nome_campo": "KOKRS",
+        "descrizione_campo": "kokrs",
+        "elemento_dati": "kokrs",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "TKA02 (Controlling area assignment): su KOKRS"
+    ]
+  },
+  {
+    "nome_tabella": "TKA02",
+    "descrizione": "Assegna le società (company codes) alle aree di controlling.",
+    "campi_principali": [
+      {
+        "nome_campo": "BUKRS",
+        "descrizione_campo": "bukrs",
+        "elemento_dati": "bukrs",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "GSBER",
+        "descrizione_campo": "gsber",
+        "elemento_dati": "gsber",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "TKA01 (Controlling areas): su KOKRS"
+    ]
+  },
+  {
+    "nome_tabella": "KEKO",
+    "descrizione": "Testata del calcolo costi di prodotto.",
+    "campi_principali": [
+      {
+        "nome_campo": "BZOBJ",
+        "descrizione_campo": "ck_obj",
+        "elemento_dati": "ck_obj",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "KALNR",
+        "descrizione_campo": "ck_kalnr1",
+        "elemento_dati": "ck_kalnr1",
+        "tipo": "numc",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "KALKA",
+        "descrizione_campo": "ck_kalka",
+        "elemento_dati": "ck_kalka",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "KADKY",
+        "descrizione_campo": "ck_kadky",
+        "elemento_dati": "ck_kadky",
+        "tipo": "dats",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "TVERS",
+        "descrizione_campo": "ck_tvers",
+        "elemento_dati": "ck_tvers",
+        "tipo": "numc",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BWVAR",
+        "descrizione_campo": "ck_bwvar",
+        "elemento_dati": "ck_bwvar",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "KKZMA",
+        "descrizione_campo": "ck_kkzma",
+        "elemento_dati": "ck_kkzma",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "KEPH (Cost components for cost of goods manuf.): su KALNR, KALKA, KADKY",
+      "KALO (Costing objects): su OBJEK=KALNR"
+    ]
+  },
+  {
+    "nome_tabella": "KEPH",
+    "descrizione": "Dettaglio dei componenti di costo per un calcolo costi.",
+    "campi_principali": [
+      {
+        "nome_campo": "BZOBJ",
+        "descrizione_campo": "ck_obj",
+        "elemento_dati": "ck_obj",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "KALNR",
+        "descrizione_campo": "ck_kalnr",
+        "elemento_dati": "ck_kalnr",
+        "tipo": "numc",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "KALKA",
+        "descrizione_campo": "ck_kalka",
+        "elemento_dati": "ck_kalka",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "KADKY",
+        "descrizione_campo": "ck_kadky",
+        "elemento_dati": "ck_kadky",
+        "tipo": "dats",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "TVERS",
+        "descrizione_campo": "ck_tvers",
+        "elemento_dati": "ck_tvers",
+        "tipo": "numc",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BWVAR",
+        "descrizione_campo": "ck_bwvar",
+        "elemento_dati": "ck_bwvar",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "KKZMA",
+        "descrizione_campo": "ck_kkzma",
+        "elemento_dati": "ck_kkzma",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "PATNR",
+        "descrizione_campo": "nkprtn",
+        "elemento_dati": "nkprtn",
+        "tipo": "numc",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "KEART",
+        "descrizione_campo": "keart",
+        "elemento_dati": "keart",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "LOSFX",
+        "descrizione_campo": "ck_losfix",
+        "elemento_dati": "ck_losfix",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "KKZST",
+        "descrizione_campo": "ck_stufe",
+        "elemento_dati": "ck_stufe",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "KKZMM",
+        "descrizione_campo": "kkzmm",
+        "elemento_dati": "kkzmm",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "DIPA",
+        "descrizione_campo": "ck_dipa",
+        "elemento_dati": "ck_dipa",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "KEKO (Product-costing header): su KALNR, KALKA, KADKY"
+    ]
+  },
+  {
+    "nome_tabella": "KALO",
+    "descrizione": "Anagrafica degli oggetti di costing.",
+    "campi_principali": [
+      {
+        "nome_campo": "KALAID",
+        "descrizione_campo": "ck_kalaid",
+        "elemento_dati": "ck_kalaid",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "KALADAT",
+        "descrizione_campo": "ck_kaladat",
+        "elemento_dati": "ck_kaladat",
+        "tipo": "dats",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "TVERS",
+        "descrizione_campo": "ck_tvers",
+        "elemento_dati": "ck_tvers",
+        "tipo": "numc",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "DISST",
+        "descrizione_campo": "disst",
+        "elemento_dati": "disst",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "KALVZAE",
+        "descrizione_campo": "ck_kalvzae",
+        "elemento_dati": "ck_kalvzae",
+        "tipo": "int4",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "KEKO (Product-costing header): su KALNR=OBJEK",
+      "KANZ (Sales order items - costing objects): su OBJEK"
+    ]
+  },
+  {
+    "nome_tabella": "KANZ",
+    "descrizione": "Collega le posizioni degli ordini di vendita agli oggetti di costing.",
+    "campi_principali": [
+      {
+        "nome_campo": "VBELN",
+        "descrizione_campo": "vbeln",
+        "elemento_dati": "vbeln",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "POSNR",
+        "descrizione_campo": "posnr",
+        "elemento_dati": "posnr",
+        "tipo": "numc",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "KALNR_MAT",
+        "descrizione_campo": "ck_kalnr1",
+        "elemento_dati": "ck_kalnr1",
+        "tipo": "numc",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "KALNR_TOP",
+        "descrizione_campo": "ck_kalnr1",
+        "elemento_dati": "ck_kalnr1",
+        "tipo": "numc",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "STLKN",
+        "descrizione_campo": "stlkn",
+        "elemento_dati": "stlkn",
+        "tipo": "numc",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "KALO (Costing objects): su OBJEK"
+    ]
+  },
+  {
+    "nome_tabella": "CSKA",
+    "descrizione": "Anagrafica Voci di CoGe a livello di piano dei conti.",
+    "campi_principali": [
+      {
+        "nome_campo": "KTOPL",
+        "descrizione_campo": "ktopl",
+        "elemento_dati": "ktopl",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "KSTAR",
+        "descrizione_campo": "kstar",
+        "elemento_dati": "kstar",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "CSKB (Cost elements (data dependent on controlling area)): su KTOPL, KSTAR",
+      "CSKU (Cost Element Texts): su KTOPL, KSTAR"
+    ]
+  },
+  {
+    "nome_tabella": "CSKS",
+    "descrizione": "Dati anagrafici dei centri di costo.",
+    "campi_principali": [
+      {
+        "nome_campo": "KOKRS",
+        "descrizione_campo": "kokrs",
+        "elemento_dati": "kokrs",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "KOSTL",
+        "descrizione_campo": "kostl",
+        "elemento_dati": "kostl",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "DATBI",
+        "descrizione_campo": "datbi",
+        "elemento_dati": "datbi",
+        "tipo": "dats",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "CSKT (Cost center texts): su KOKRS, KOSTL, DATBI, SPRAS",
+      "CRCO (Assignment of Work Center to Cost Center): su KOKRS, KOSTL"
+    ]
+  },
+  {
+    "nome_tabella": "CSKT",
+    "descrizione": "Testi descrittivi per i centri di costo.",
+    "campi_principali": [
+      {
+        "nome_campo": "SPRAS",
+        "descrizione_campo": "spras",
+        "elemento_dati": "spras",
+        "tipo": "lang",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "KOKRS",
+        "descrizione_campo": "kokrs",
+        "elemento_dati": "kokrs",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "KOSTL",
+        "descrizione_campo": "kostl",
+        "elemento_dati": "kostl",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "DATBI",
+        "descrizione_campo": "datbi",
+        "elemento_dati": "datbi",
+        "tipo": "dats",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "CSKS (Cost Center Master Data): su KOKRS, KOSTL, DATBI"
+    ]
+  },
+  {
+    "nome_tabella": "CRCO",
+    "descrizione": "Collega un posto di lavoro (work center) a un centro di costo.",
+    "campi_principali": [
+      {
+        "nome_campo": "OBJTY",
+        "descrizione_campo": "cr_objty",
+        "elemento_dati": "cr_objty",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "OBJID",
+        "descrizione_campo": "cr_objid",
+        "elemento_dati": "cr_objid",
+        "tipo": "numc",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "LASET",
+        "descrizione_campo": "cr_laset",
+        "elemento_dati": "cr_laset",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "ENDDA",
+        "descrizione_campo": "enddatum",
+        "elemento_dati": "enddatum",
+        "tipo": "dats",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "LANUM",
+        "descrizione_campo": "cr_lanum",
+        "elemento_dati": "cr_lanum",
+        "tipo": "numc",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "CSKS (Cost Center Master Data): su KOSTL, KOKRS"
+    ]
+  },
+  {
+    "nome_tabella": "COSP",
+    "descrizione": "È una vista che mostra i totali dei costi per registrazioni esterne per oggetto CO e periodo.",
+    "campi_principali": [
+      {
+        "nome_campo": "LEDNR",
+        "descrizione_campo": "lednr",
+        "elemento_dati": "lednr",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "OBJNR",
+        "descrizione_campo": "j_objnr",
+        "elemento_dati": "j_objnr",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "GJAHR",
+        "descrizione_campo": "gjahr",
+        "elemento_dati": "gjahr",
+        "tipo": "numc",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "WRTTP",
+        "descrizione_campo": "co_wrttp",
+        "elemento_dati": "co_wrttp",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "VERSN",
+        "descrizione_campo": "versn",
+        "elemento_dati": "versn",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "KSTAR",
+        "descrizione_campo": "kstar",
+        "elemento_dati": "kstar",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "HRKFT",
+        "descrizione_campo": "co_subkey",
+        "elemento_dati": "co_subkey",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "VRGNG",
+        "descrizione_campo": "co_vorgang",
+        "elemento_dati": "co_vorgang",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "VBUND",
+        "descrizione_campo": "rassc",
+        "elemento_dati": "rassc",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "PARGB",
+        "descrizione_campo": "pargb",
+        "elemento_dati": "pargb",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BEKNZ",
+        "descrizione_campo": "beknz",
+        "elemento_dati": "beknz",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "TWAER",
+        "descrizione_campo": "twaer",
+        "elemento_dati": "twaer",
+        "tipo": "cuky",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "PERBL",
+        "descrizione_campo": "perbl",
+        "elemento_dati": "perbl",
+        "tipo": "numc",
+        "utilizzo": "Chiave primaria."
+      }
+    ]
+  },
+  {
+    "nome_tabella": "COEP",
+    "descrizione": "Voci di dettaglio CO.",
+    "campi_principali": [
+      {
+        "nome_campo": "KOKRS",
+        "descrizione_campo": "kokrs",
+        "elemento_dati": "kokrs",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BELNR",
+        "descrizione_campo": "co_belnr",
+        "elemento_dati": "co_belnr",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BUZEI",
+        "descrizione_campo": "co_buzei",
+        "elemento_dati": "co_buzei",
+        "tipo": "numc",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "COBK (CO Object: Document header): su KOKRS, BELNR"
+    ],
+    "note": "In S/4HANA, questa tabella è stata in gran parte sostituita da ACDOCA per le nuove registrazioni."
+  },
+  {
+    "nome_tabella": "COBK",
+    "descrizione": "Testata per i documenti specifici del CO.",
+    "campi_principali": [
+      {
+        "nome_campo": "KOKRS",
+        "descrizione_campo": "kokrs",
+        "elemento_dati": "kokrs",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BELNR",
+        "descrizione_campo": "co_belnr",
+        "elemento_dati": "co_belnr",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "COEP (CO Object: Line Items): su KOKRS, BELNR"
+    ]
+  },
+  {
+    "nome_tabella": "COST",
+    "descrizione": "Tabella dei totali di costo (non più aggiornata in S/4HANA, usare COSP e COSS).",
+    "campi_principali": [
+      {
+        "nome_campo": "LEDNR",
+        "descrizione_campo": "lednr",
+        "elemento_dati": "lednr",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "OBJNR",
+        "descrizione_campo": "j_objnr",
+        "elemento_dati": "j_objnr",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "GJAHR",
+        "descrizione_campo": "gjahr",
+        "elemento_dati": "gjahr",
+        "tipo": "numc",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "WRTTP",
+        "descrizione_campo": "co_wrttp",
+        "elemento_dati": "co_wrttp",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "VERSN",
+        "descrizione_campo": "versn",
+        "elemento_dati": "versn",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "TARKZ",
+        "descrizione_campo": "tarkz",
+        "elemento_dati": "tarkz",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "PERBL",
+        "descrizione_campo": "perbl",
+        "elemento_dati": "perbl",
+        "tipo": "numc",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "Nessun join all'interno di questa sottocategoria."
+    ]
+  },
+  {
+    "nome_tabella": "ADRC",
+    "descrizione": "Tabella centrale degli indirizzi.",
+    "campi_principali": [
+      {
+        "nome_campo": "ADDRNUMBER",
+        "descrizione_campo": "ad_addrnum",
+        "elemento_dati": "ad_addrnum",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "DATE_FROM",
+        "descrizione_campo": "ad_date_fr",
+        "elemento_dati": "ad_date_fr",
+        "tipo": "dats",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "NATION",
+        "descrizione_campo": "ad_nation",
+        "elemento_dati": "ad_nation",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "KNA1 (Customer Master): su CLIENT=MANDT, ADDRNUMBER=ADRNR",
+      "LFA1 (Vendor Master): su CLIENT=MANDT, ADDRNUMBER=ADRNR",
+      "T001W (Plants): su CLIENT=MANDT, ADDRNUMBER=ADRNR",
+      "T001 (Company Codes): su CLIENT=MANDT, ADDRNUMBER=ADRNR"
+    ]
+  },
+  {
+    "nome_tabella": "BNKA",
+    "descrizione": "Anagrafica banche.",
+    "campi_principali": [
+      {
+        "nome_campo": "BANKS",
+        "descrizione_campo": "banks",
+        "elemento_dati": "banks",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BANKL",
+        "descrizione_campo": "bankk",
+        "elemento_dati": "bankk",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "KNBK (Customer Bank Details): su MANDT, BANKS, BANKL",
+      "LFBK (Vendor Bank Details): su MANDT, BANKS, BANKL"
+    ]
+  },
+  {
+    "nome_tabella": "T006",
+    "descrizione": "Units of Measurement",
+    "campi_principali": [
+      {
+        "nome_campo": "MSEHI",
+        "descrizione_campo": "msehi",
+        "elemento_dati": "msehi",
+        "tipo": "unit",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "MARM (Units of Measure for Material): su MANDT, MEINH=MSEHI",
+      "MSEG (Material Document Segment): su MANDT, ERFME=MSEHI (Unità di misura inserimento)",
+      "EKPO (Purchasing Document Item): su MANDT, MEINS=MSEHI (Unità di misura ordine)"
+    ]
+  },
+  {
+    "nome_tabella": "T006A",
+    "descrizione": "Units of Measurement Texts",
+    "campi_principali": [
+      {
+        "nome_campo": "SPRAS",
+        "descrizione_campo": "spras",
+        "elemento_dati": "spras",
+        "tipo": "lang",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "MSEHI",
+        "descrizione_campo": "msehi",
+        "elemento_dati": "msehi",
+        "tipo": "unit",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "T006 (Units of Measurement): su MANDT, MSEHI"
+    ]
+  },
+  {
+    "nome_tabella": "REGUH",
+    "descrizione": "Dati di regolamento del programma di pagamento.",
+    "campi_principali": [
+      {
+        "nome_campo": "MANDT",
+        "descrizione_campo": "",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "LAUFD",
+        "descrizione_campo": "",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "LAUFI",
+        "descrizione_campo": "",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "XVORL",
+        "descrizione_campo": "",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "KOART",
+        "descrizione_campo": "",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "KONTO",
+        "descrizione_campo": "",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BUKRS",
+        "descrizione_campo": "",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "VBLNR",
+        "descrizione_campo": "",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "PAYR (Payment Medium File): su MANDT, LAUFD, LAUFI",
+      "BKPF (Accounting Document Header): su MANDT, BUKRS, VBLNR=BELNR (VBLNR è il documento pagato)",
+      "LFA1 (Vendor Master): su MANDT, KONTO=LIFNR (se KOART='K')",
+      "KNA1 (Customer Master): su MANDT, KONTO=KUNNR (se KOART='D')"
+    ]
+  },
+  {
+    "nome_tabella": "SKA1",
+    "descrizione": "Anagrafica Conti Co.Ge. a livello di piano dei conti.",
+    "campi_principali": [
+      {
+        "nome_campo": "KTOPL",
+        "descrizione_campo": "ktopl",
+        "elemento_dati": "ktopl",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "SAKNR",
+        "descrizione_campo": "saknr",
+        "elemento_dati": "saknr",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "SKB1 (G/L account master (company code)): su SAKNR",
+      "SKAT (G/L account master record (chart of accounts: description)): su KTOPL, SAKNR"
+    ]
+  },
+  {
+    "nome_tabella": "KNA1",
+    "descrizione": "Anagrafica Clienti, Dati Generali.",
+    "campi_principali": [
+      {
+        "nome_campo": "MANDT",
+        "descrizione_campo": "MANDT",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "KUNNR",
+        "descrizione_campo": "KUNNR",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "KNB1 (Customer master (company code)): su KUNNR",
+      "KNVP (Customer Master Partner Functions): su KUNNR",
+      "KNVV (Customer Master Sales Data): su KUNNR"
+    ]
+  },
+  {
+    "nome_tabella": "LFA1",
+    "descrizione": "Anagrafica Fornitori, Dati Generali.",
+    "campi_principali": [
+      {
+        "nome_campo": "MANDT",
+        "descrizione_campo": "MANDT",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "LIFNR",
+        "descrizione_campo": "LIFNR",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "LFB1 (Vendor master (company code)): su LIFNR",
+      "LFM1 (Vendor master record purchasing organization data): su LIFNR",
+      "LFBK (Vendor master (bank details)): su LIFNR"
+    ]
+  },
+  {
+    "nome_tabella": "BNKA",
+    "descrizione": "Anagrafica delle banche.",
+    "campi_principali": [
+      {
+        "nome_campo": "BANKS",
+        "descrizione_campo": "banks",
+        "elemento_dati": "banks",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BANKL",
+        "descrizione_campo": "bankk",
+        "elemento_dati": "bankk",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "KNBK (Customer Bank Details): su MANDT, BANKS, BANKL",
+      "LFBK (Vendor Bank Details): su MANDT, BANKS, BANKL"
+    ]
+  },
+  {
+    "nome_tabella": "BKPF",
+    "descrizione": "Testata dei documenti contabili.",
+    "campi_principali": [
+      {
+        "nome_campo": "KOKRS",
+        "descrizione_campo": "kokrs",
+        "elemento_dati": "kokrs",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BELNR",
+        "descrizione_campo": "co_belnr",
+        "elemento_dati": "co_belnr",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "BSEG (item level): su BUKRS, BELNR, GJAHR"
+    ]
+  },
+  {
+    "nome_tabella": "BSEG",
+    "descrizione": "Posizioni dei documenti contabili.",
+    "campi_principali": [
+      {
+        "nome_campo": "MANDT",
+        "descrizione_campo": "MANDT",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BUKRS",
+        "descrizione_campo": "BUKRS",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BELNR",
+        "descrizione_campo": "BELNR_D",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "GJAHR",
+        "descrizione_campo": "GJAHR",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BUZEI",
+        "descrizione_campo": "BUZEI",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "BKPF (Accounting documents): su BUKRS, BELNR, GJAHR",
+      "BSIS (Secondary index for G/L accounts): su BUKRS, BELNR, GJAHR, BUZEI",
+      "BSID (Secondary index for customers): su BUKRS, BELNR, GJAHR, BUZEI",
+      "BSIK (Secondary index for vendors): su BUKRS, BELNR, GJAHR, BUZEI",
+      "BSEC (One-time account data document segment): su BUKRS, BELNR, GJAHR, BUZEI",
+      "BSET (Tax data document segment): su BUKRS, BELNR, GJAHR, BUZEI"
+    ],
+    "note": "In S/4HANA, ACDOCA è la tabella primaria per le voci."
+  },
+  {
+    "nome_tabella": "BSID",
+    "descrizione": "Vista Indice per le partite aperte dei clienti. Essendo una vista, non ha chiavi primarie proprie ma è usata per la ricerca.",
+    "campi_principali": [
+      {
+        "nome_campo": "MANDT",
+        "descrizione_campo": "MANDT",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BUKRS",
+        "descrizione_campo": "BUKRS",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "KUNNR",
+        "descrizione_campo": "KUNNR",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "UMSKS",
+        "descrizione_campo": "UMSKS",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "UMSKZ",
+        "descrizione_campo": "UMSKZ",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "AUGDT",
+        "descrizione_campo": "AUGDT",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "AUGBL",
+        "descrizione_campo": "AUGBL",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "ZUONR",
+        "descrizione_campo": "ZUONR_I",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "GJAHR",
+        "descrizione_campo": "GJAHR",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BELNR",
+        "descrizione_campo": "BELNR_D",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BUZEI",
+        "descrizione_campo": "BUZEI",
+        "utilizzo": "Chiave primaria."
+      }
+    ]
+  },
+  {
+    "nome_tabella": "BSIK",
+    "descrizione": "Vista Indice per le partite aperte dei fornitori. Essendo una vista, non ha chiavi primarie proprie ma è usata per la ricerca.",
+    "campi_principali": [
+      {
+        "nome_campo": "MANDT",
+        "descrizione_campo": "MANDT",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BUKRS",
+        "descrizione_campo": "BUKRS",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "LIFNR",
+        "descrizione_campo": "LIFNR",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "UMSKS",
+        "descrizione_campo": "UMSKS",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "UMSKZ",
+        "descrizione_campo": "UMSKZ",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "AUGDT",
+        "descrizione_campo": "AUGDT",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "AUGBL",
+        "descrizione_campo": "AUGBL",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "ZUONR",
+        "descrizione_campo": "ZUONR_I",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "GJAHR",
+        "descrizione_campo": "GJAHR",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BELNR",
+        "descrizione_campo": "BELNR_D",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BUZEI",
+        "descrizione_campo": "BUZEI",
+        "utilizzo": "Chiave primaria."
+      }
+    ]
+  },
+  {
+    "nome_tabella": "BSIM",
+    "descrizione": "Indice secondario dei documenti per materiale.",
+    "campi_principali": [
+      {
+        "nome_campo": "MANDT",
+        "descrizione_campo": "MANDT",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "MATNR",
+        "descrizione_campo": "MATNR",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BWKEY",
+        "descrizione_campo": "BWKEY",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BWTAR",
+        "descrizione_campo": "BWTAR_D",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BELNR",
+        "descrizione_campo": "BELNR_D",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "GJAHR",
+        "descrizione_campo": "GJAHR",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BUZEI",
+        "descrizione_campo": "BUZEI",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "BKPF (Accounting documents): su BELNR, GJAHR"
+    ]
+  },
+  {
+    "nome_tabella": "BSIP",
+    "descrizione": "Indice per la validazione di fatture fornitore duplicate.",
+    "campi_principali": [
+      {
+        "nome_campo": "MANDT",
+        "descrizione_campo": "MANDT",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BUKRS",
+        "descrizione_campo": "BUKRS",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "LIFNR",
+        "descrizione_campo": "LIFNR",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "WAERS",
+        "descrizione_campo": "WAERS",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BLDAT",
+        "descrizione_campo": "BLDAT",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "XBLNR",
+        "descrizione_campo": "XBLNR",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "WRBTR",
+        "descrizione_campo": "WRBTR",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BELNR",
+        "descrizione_campo": "BELNR_D",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "GJAHR",
+        "descrizione_campo": "GJAHR",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BUZEI",
+        "descrizione_campo": "BUZEI",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "BKPF (Accounting documents): su BUKRS, BELNR_D=BELNR, GJAHR_D=GJAHR"
+    ]
+  },
+  {
+    "nome_tabella": "BSIS",
+    "descrizione": "Vista Indice per le partite aperte dei conti Co.Ge. Essendo una vista, non ha chiavi primarie proprie ma è usata per la ricerca.",
+    "campi_principali": [
+      {
+        "nome_campo": "MANDT",
+        "descrizione_campo": "MANDT",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BUKRS",
+        "descrizione_campo": "BUKRS",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "HKONT",
+        "descrizione_campo": "HKONT",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "AUGDT",
+        "descrizione_campo": "AUGDT",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "AUGBL",
+        "descrizione_campo": "AUGBL",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "ZUONR",
+        "descrizione_campo": "ZUONR_I",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "GJAHR",
+        "descrizione_campo": "GJAHR",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BELNR",
+        "descrizione_campo": "BELNR_D",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BUZEI",
+        "descrizione_campo": "BUZEI",
+        "utilizzo": "Chiave primaria."
+      }
+    ]
+  },
+  {
+    "nome_tabella": "BSAD",
+    "descrizione": "Vista Indice per le partite pareggiate (chiuse) dei clienti. Essendo una vista, non ha chiavi primarie proprie ma è usata per la ricerca.",
+    "campi_principali": [
+      {
+        "nome_campo": "MANDT",
+        "descrizione_campo": "MANDT",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BUKRS",
+        "descrizione_campo": "BUKRS",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "KUNNR",
+        "descrizione_campo": "KUNNR",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "UMSKS",
+        "descrizione_campo": "UMSKS",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "UMSKZ",
+        "descrizione_campo": "UMSKZ",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "AUGDT",
+        "descrizione_campo": "AUGDT",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "AUGBL",
+        "descrizione_campo": "AUGBL",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "ZUONR",
+        "descrizione_campo": "ZUONR_I",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "GJAHR",
+        "descrizione_campo": "GJAHR",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BELNR",
+        "descrizione_campo": "BELNR_D",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BUZEI",
+        "descrizione_campo": "BUZEI",
+        "utilizzo": "Chiave primaria."
+      }
+    ]
+  },
+  {
+    "nome_tabella": "BSAK",
+    "descrizione": "Vista Indice per le partite pareggiate (chiuse) dei fornitori. Essendo una vista, non ha chiavi primarie proprie ma è usata per la ricerca.",
+    "campi_principali": [
+      {
+        "nome_campo": "MANDT",
+        "descrizione_campo": "MANDT",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BUKRS",
+        "descrizione_campo": "BUKRS",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "LIFNR",
+        "descrizione_campo": "LIFNR",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "UMSKS",
+        "descrizione_campo": "UMSKS",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "UMSKZ",
+        "descrizione_campo": "UMSKZ",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "AUGDT",
+        "descrizione_campo": "AUGDT",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "AUGBL",
+        "descrizione_campo": "AUGBL",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "ZUONR",
+        "descrizione_campo": "ZUONR_I",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "GJAHR",
+        "descrizione_campo": "GJAHR",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BELNR",
+        "descrizione_campo": "BELNR_D",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BUZEI",
+        "descrizione_campo": "BUZEI",
+        "utilizzo": "Chiave primaria."
+      }
+    ]
+  },
+  {
+    "nome_tabella": "BSAS",
+    "descrizione": "Vista Indice per le partite pareggiate (chiuse) dei conti Co.Ge. Essendo una vista, non ha chiavi primarie proprie ma è usata per la ricerca.",
+    "campi_principali": [
+      {
+        "nome_campo": "MANDT",
+        "descrizione_campo": "MANDT",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BUKRS",
+        "descrizione_campo": "BUKRS",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "HKONT",
+        "descrizione_campo": "HKONT",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "AUGDT",
+        "descrizione_campo": "AUGDT",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "AUGBL",
+        "descrizione_campo": "AUGBL",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "ZUONR",
+        "descrizione_campo": "ZUONR_I",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "GJAHR",
+        "descrizione_campo": "GJAHR",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BELNR",
+        "descrizione_campo": "BELNR_D",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BUZEI",
+        "descrizione_campo": "BUZEI",
+        "utilizzo": "Chiave primaria."
+      }
+    ]
+  },
+  {
+    "nome_tabella": "REGUH",
+    "descrizione": "Dati di regolamento del programma di pagamento.",
+    "campi_principali": [
+      {
+        "nome_campo": "MANDT",
+        "descrizione_campo": "",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "LAUFD",
+        "descrizione_campo": "",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "LAUFI",
+        "descrizione_campo": "",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "XVORL",
+        "descrizione_campo": "",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "KOART",
+        "descrizione_campo": "",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "KONTO",
+        "descrizione_campo": "",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BUKRS",
+        "descrizione_campo": "",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "VBLNR",
+        "descrizione_campo": "",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "PAYR (Payment Medium File): su MANDT, LAUFD, LAUFI",
+      "BKPF (Accounting Document Header): su MANDT, BUKRS, VBLNR=BELNR (VBLNR è il documento pagato)",
+      "LFA1 (Vendor Master): su MANDT, KONTO=LIFNR (se KOART='K')",
+      "KNA1 (Customer Master): su MANDT, KONTO=KUNNR (se KOART='D')"
+    ]
+  },
+  {
+    "nome_tabella": "REGUP",
+    "descrizione": "Posizioni (documenti) elaborate dal programma di pagamento.",
+    "campi_principali": [
+      {
+        "nome_campo": "MANDT",
+        "descrizione_campo": "MANDT",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "LAUFD",
+        "descrizione_campo": "LAUFD",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "LAUFI",
+        "descrizione_campo": "LAUFI",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "XVORL",
+        "descrizione_campo": "XVORL",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "ZBUKR",
+        "descrizione_campo": "ZBUKR",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "LIFNR",
+        "descrizione_campo": "LIFNR",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "KUNNR",
+        "descrizione_campo": "KUNNR",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BUKRS",
+        "descrizione_campo": "BUKRS",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BELNR",
+        "descrizione_campo": "BELNR_D",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "GJAHR",
+        "descrizione_campo": "GJAHR",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BUZEI",
+        "descrizione_campo": "BUZEI",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "REGUH (Settlement data): su LAUFD, LAUFI, XVORL"
+    ]
+  },
+  {
+    "nome_tabella": "MARA",
+    "descrizione": "Dati generali del materiale (tipo materiale, gruppo merce, etc.)",
+    "campi_principali": [
+      {
+        "nome_campo": "MANDT",
+        "descrizione_campo": "MANDT",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "MATNR",
+        "descrizione_campo": "MATNR",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "MAKT (Material Descriptions): su MATNR, SPRAS",
+      "MARM (Units of Measure for Material): su MATNR",
+      "MBEW (Material Valuation): su MATNR",
+      "MARD (Storage Location Data for Material): su MATNR",
+      "MARC (Material per Plant): su MATNR",
+      "MVKE (Sales Data): su MATNR",
+      "MLGN (Warehouse Data): su MATNR",
+      "MLAN (Tax Data): su MATNR"
+    ]
+  },
+  {
+    "nome_tabella": "MAKT",
+    "descrizione": "Descrizioni del materiale in diverse lingue.",
+    "campi_principali": [
+      {
+        "nome_campo": "MANDT",
+        "descrizione_campo": "MANDT",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "MATNR",
+        "descrizione_campo": "MATNR",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "SPRAS",
+        "descrizione_campo": "SPRAS",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "MARA (General Material Data): su MATNR",
+      "KNMT (Customer-Material Info Record): su MATNR (e SPRAS = SY-LANGU)"
+    ]
+  },
+  {
+    "nome_tabella": "KNMT",
+    "descrizione": "Tabella dati Info Record Cliente-Materiale.",
+    "campi_principali": [
+      {
+        "nome_campo": "MANDT",
+        "descrizione_campo": "MANDT",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "VKORG",
+        "descrizione_campo": "VKORG",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "VTWEG",
+        "descrizione_campo": "VTWEG",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "KUNNR",
+        "descrizione_campo": "KUNNR_V",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "MATNR",
+        "descrizione_campo": "MATNR",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "MAKT (Material Descriptions): su MATNR"
+    ]
+  },
+  {
+    "nome_tabella": "MARC",
+    "descrizione": "Dati del materiale specifici per impianto (MRP, pianificazione, produzione, etc.)",
+    "campi_principali": [
+      {
+        "nome_campo": "MANDT",
+        "descrizione_campo": "MANDT",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "MATNR",
+        "descrizione_campo": "MATNR",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "WERKS",
+        "descrizione_campo": "WERKS_D",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "MARA (General Material Data): su MATNR",
+      "MAPR (Link MARC <=> PROP): su MATNR, WERKS",
+      "MDKP (MRP Document Header): su MATNR, WERKS"
+    ]
+  },
+  {
+    "nome_tabella": "MVKE",
+    "descrizione": "Dati di vendita per il materiale (organizzazione di vendita, canale di distribuzione).",
+    "campi_principali": [
+      {
+        "nome_campo": "MANDT",
+        "descrizione_campo": "MANDT",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "MATNR",
+        "descrizione_campo": "MATNR",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "VKORG",
+        "descrizione_campo": "VKORG",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "VTWEG",
+        "descrizione_campo": "VTWEG",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "MARA (General Material Data): su MATNR"
+    ]
+  },
+  {
+    "nome_tabella": "MARD",
+    "descrizione": "Quantità a stock per magazzino.",
+    "campi_principali": [
+      {
+        "nome_campo": "MANDT",
+        "descrizione_campo": "MANDT",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "MATNR",
+        "descrizione_campo": "MATNR",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "WERKS",
+        "descrizione_campo": "WERKS_D",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "LGORT",
+        "descrizione_campo": "LGORT_D",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "MARA (General Material Data): su MATNR",
+      "MARC (Material per Plant): su MATNR, WERKS"
+    ]
+  },
+  {
+    "nome_tabella": "MLGN",
+    "descrizione": "Assegnazione materiale a numero magazzino (WM).",
+    "campi_principali": [
+      {
+        "nome_campo": "MANDT",
+        "descrizione_campo": "MANDT",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "MATNR",
+        "descrizione_campo": "MATNR",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "LGNUM",
+        "descrizione_campo": "LGNUM",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "MARA (General Material Data): su MATNR"
+    ]
+  },
+  {
+    "nome_tabella": "MLGT",
+    "descrizione": "Dettagli del materiale per tipo di stoccaggio (WM).",
+    "campi_principali": [
+      {
+        "nome_campo": "MANDT",
+        "descrizione_campo": "MANDT",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "MATNR",
+        "descrizione_campo": "MATNR",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "LGNUM",
+        "descrizione_campo": "LGNUM",
+        "elemento_dati": "LGNUM",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "LGTYP",
+        "descrizione_campo": "LGTYP",
+        "elemento_dati": "LGTYP",
+        "tipo": "char",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "MLGN (Warehouse Number): su MATNR, LGNUM"
+    ]
+  },
+  {
+    "nome_tabella": "MSKA",
+    "descrizione": "Stock speciale relativo ad ordini cliente.",
+    "campi_principali": [
+      {
+        "nome_campo": "MANDT",
+        "descrizione_campo": "MANDT",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "MATNR",
+        "descrizione_campo": "MATNR",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "WERKS",
+        "descrizione_campo": "WERKS_D",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "LGORT",
+        "descrizione_campo": "LGORT_D",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "CHARG",
+        "descrizione_campo": "CHARG_D",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "SOBKZ",
+        "descrizione_campo": "SOBKZ",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "VBELN",
+        "descrizione_campo": "VBELN",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "POSNR",
+        "descrizione_campo": "POSNR",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "MARA (General Material Data): su MATNR"
+    ]
+  },
+  {
+    "nome_tabella": "MSPR",
+    "descrizione": "Stock speciale per progetti.",
+    "campi_principali": [
+      {
+        "nome_campo": "MANDT",
+        "descrizione_campo": "MANDT",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "MATNR",
+        "descrizione_campo": "MATNR",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "WERKS",
+        "descrizione_campo": "WERKS_D",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "LGORT",
+        "descrizione_campo": "LGORT_D",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "CHARG",
+        "descrizione_campo": "CHARG_D",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "SOBKZ",
+        "descrizione_campo": "SOBKZ",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "PSPNR",
+        "descrizione_campo": "PS_PSP_PNR",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "MARA (General Material Data): su MATNR"
+    ]
+  },
+  {
+    "nome_tabella": "MEAN",
+    "descrizione": "Numeri articolo internazionali (EAN/GTIN).",
+    "campi_principali": [
+      {
+        "nome_campo": "MANDT",
+        "descrizione_campo": "MANDT",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "MATNR",
+        "descrizione_campo": "MATNR",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "MEINH",
+        "descrizione_campo": "MEINH",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "LFNUM",
+        "descrizione_campo": "LFNUM",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "MARA (General Material Data): su MATNR"
+    ]
+  },
+  {
+    "nome_tabella": "PGMI",
+    "descrizione": "Materiale utilizzato nella pianificazione abbinata.",
+    "campi_principali": [
+      {
+        "nome_campo": "MATNR",
+        "descrizione_campo": "",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "MARA (General Material Data): su MATNR"
+    ]
+  },
+  {
+    "nome_tabella": "PROP",
+    "descrizione": "Parametri di previsione per il materiale.",
+    "campi_principali": [
+      {
+        "nome_campo": "MATNR",
+        "descrizione_campo": "",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "WERKS",
+        "descrizione_campo": "",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "MAPR (Link con MARC): su MATNR, WERKS"
+    ]
+  },
+  {
+    "nome_tabella": "MAPR",
+    "descrizione": "Collegamento tra i dati impianto-materiale e i parametri di previsione.",
+    "campi_principali": [
+      {
+        "nome_campo": "MATNR",
+        "descrizione_campo": "",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "WERKS",
+        "descrizione_campo": "",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "MARC (Material per Plant): su MATNR, WERKS",
+      "PROP (Forecast Parameters): su MATNR, WERKS"
+    ]
+  },
+  {
+    "nome_tabella": "MBEW",
+    "descrizione": "Dati contabili e di valorizzazione del materiale.",
+    "campi_principali": [
+      {
+        "nome_campo": "MANDT",
+        "descrizione_campo": "MANDT",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "MATNR",
+        "descrizione_campo": "MATNR",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BWKEY",
+        "descrizione_campo": "BWKEY",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "BWTAR",
+        "descrizione_campo": "BWTAR_D",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "MARA (General Material Data): su MATNR"
+    ]
+  },
+  {
+    "nome_tabella": "MVER",
+    "descrizione": "Consumi storici del materiale.",
+    "campi_principali": [
+      {
+        "nome_campo": "MANDT",
+        "descrizione_campo": "MANDT",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "MATNR",
+        "descrizione_campo": "MATNR",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "WERKS",
+        "descrizione_campo": "WERKS_D",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "GJAHR",
+        "descrizione_campo": "GJAHR",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "PERKZ",
+        "descrizione_campo": "PERKZ",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "ZAHLR",
+        "descrizione_campo": "DZAHLR",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "MARA (General Material Data): su MATNR"
+    ]
+  },
+  {
+    "nome_tabella": "MLAN",
+    "descrizione": "Dati fiscali del materiale per paese.",
+    "campi_principali": [
+      {
+        "nome_campo": "MANDT",
+        "descrizione_campo": "MANDT",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "MATNR",
+        "descrizione_campo": "MATNR",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "ALAND",
+        "descrizione_campo": "ALAND",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "MARA (General Material Data): su MATNR"
+    ]
+  },
+  {
+    "nome_tabella": "MTQSS",
+    "descrizione": "Dati qualità per materiale/impianto.",
+    "campi_principali": [
+      {
+        "nome_campo": "MATNR",
+        "descrizione_campo": "",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "WERKS",
+        "descrizione_campo": "",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "MARC (Material per Plant): su MATNR, WERKS"
+    ]
+  },
+  {
+    "nome_tabella": "MATERIALID",
+    "descrizione": "Numerazione esterna e versionamento per il materiale.",
+    "campi_principali": [
+      {
+        "nome_campo": "MATNR",
+        "descrizione_campo": "",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "MATNR_EXTERNAL",
+        "descrizione_campo": "",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "MATNR_VERSION",
+        "descrizione_campo": "",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "MARA (General Material Data): su MATNR"
+    ]
+  },
+  {
+    "nome_tabella": "MDTB",
+    "descrizione": "Tabelle con i risultati della pianificazione fabbisogni.",
+    "campi_principali": [
+      {
+        "nome_campo": "MANDT",
+        "descrizione_campo": "MANDT",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "DTNUM",
+        "descrizione_campo": "DTNUM",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "DTPOS",
+        "descrizione_campo": "DTPOS",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "MDKP (Header per MRP): su DTNUM"
+    ]
+  },
+  {
+    "nome_tabella": "MDKP",
+    "descrizione": "Header delle run MRP.",
+    "campi_principali": [
+      {
+        "nome_campo": "MANDT",
+        "descrizione_campo": "MANDT",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "DTART",
+        "descrizione_campo": "DTART",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "MATNR",
+        "descrizione_campo": "MATNR",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "PLWRK",
+        "descrizione_campo": "WERKS_D",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "PLSCN",
+        "descrizione_campo": "PLSCN",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "MDTB (MRP Table): tramite logica di pianificazione"
+    ]
+  },
+  {
+    "nome_tabella": "EKKO",
+    "descrizione": "Testata del documento d'acquisto (informazioni generali sull'ordine).",
+    "campi_principali": [
+      {
+        "nome_campo": "EBELN",
+        "descrizione_campo": "EBELN",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "EKPO (Purchasing Document Item): su EBELN",
+      "EKPA (Partner functions): su EBELN",
+      "EKAN (Vendor address purchasing): su EBELN"
+    ]
+  },
+  {
+    "nome_tabella": "EKPO",
+    "descrizione": "Dettagli di ogni posizione nell'ordine d'acquisto.",
+    "campi_principali": [
+      {
+        "nome_campo": "EBELN",
+        "descrizione_campo": "EBELN",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "EBELP",
+        "descrizione_campo": "EBELP",
+        "utilizzo": "Chiave primaria."
+      }
+    ],
+    "join_comuni": [
+      "EKKO (Purchasing Document Header): su EBELN",
+      "EKET (Scheduling Agreements): su EBELN, EBELP",
+      "EINA (Purchasing Info Record - General Data): su INFNR",
+      "EINE (Purchasing Info Record - Purchasing Organization Data): su INFNR, EKORG, WERKS, ESOKZ",
+      "EORD (Source list): su MATNR, WERKS, LIFNR",
+      "EBAN (Purchase Requisition): su BANFN, BNFPO",
+      "EKPV (Shipping-Specific Data on Stock Tfr. for Purch. Doc. Item): su EBELN, EBELP",
+      "EKKN (Account assignment in purchasing): su EBELN, EBELP",
+      "EKES (Order Acceptance/Fulfillment Confirmations): su EBELN, EBELP",
+      "EIPO (Item export / import data): su EBELN, EBELP",
+      "VETVG (Delivery Due Index for Stock Transfer): su EBELN, EBELP"
+    ]
+  },
+  {
+    "nome_tabella": "EKBE",
+    "descrizione": "Storico delle operazioni su una posizione di un documento d'acquisto (es. entrate merci, entrate fattura).",
+    "campi_principali": [
+      {
+        "nome_campo": "MANDT",
+        "descrizione_campo": "MANDT",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "EBELN",
+        "descrizione_campo": "EBELN",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "EBELP",
+        "descrizione_campo": "EBELP",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "ZEKKN",
+        "descrizione_campo": "DZEKKN",
+        "utilizzo": "Chiave primaria."
+      },
+      {
+        "nome_campo": "VGABE",
+        "descrizione_campo": "VGABE",
+        "utilizzo": "Chiave primaria."
+      }
+    ]
+  }
+]

@@ -1,0 +1,1698 @@
+{
+  "titolo": "Direttive e Principi per lo Sviluppo ABAP",
+  "descrizione_generale": "Questo documento definisce le regole, i pattern di codice e i vincoli da rispettare per la generazione di codice ABAP in uno specifico ambiente di sviluppo S/4HANA Ibrido.",
+  "sezioni": [
+    {
+      "id_sezione": "1",
+      "titolo_sezione": "1. Riepilogo Definitivo: La 'Carta d'Identità' del Compilatore e Ambiente ABAP",
+      "elementi": [
+        {
+          "tipo": "paragrafo",
+          "testo": "L'ambiente di sviluppo di riferimento ha le seguenti caratteristiche fondamentali:"
+        },
+        {
+          "tipo": "lista",
+          "punti": [
+            {
+              "testo": "**Versione del Linguaggio: Pre-7.51.**",
+              "dettaglio": "La sintassi `BEGIN OF ENUM` non è supportata. Gli ENUM devono essere simulati tramite classi locali."
+            },
+            {
+              "testo": "**Architettura S/4HANA Ibrida:**",
+              "dettaglio": "Il sistema utilizza il \"cuore\" S/4HANA (es. tabelle `ACDOCA`, `MATDOC`). Molti processi (SD, MM, MRP, Credito, Output) si basano ancora sull'architettura e tabelle SAP ECC classiche. Le regole specifiche per modulo sono dettagliate nel punto 4."
+            }
+          ]
+        },
+        {
+          "tipo": "sottosezione",
+          "titolo": "‼️ SCOPERTA CRITICA: Comportamento dell'Interprete Open SQL (Aggiornato)",
+          "elementi": [
+            {
+              "tipo": "paragrafo",
+              "testo": "I test approfonditi hanno rivelato un comportamento specifico dell'interprete Open SQL di questo sistema. Le regole seguenti hanno la precedenza su qualsiasi altra conoscenza generica di ABAP."
+            },
+            {
+              "tipo": "lista",
+              "titolo": "Regole per le Host Variables (`@`)",
+              "punti": [
+                {
+                  "testo": "**Sintassi Obbligatoria: Escape delle Host Variables (`@`)**",
+                  "dettaglio": "L'uso del carattere chiocciola (`@`) per identificare le variabili ABAP (es. `INTO TABLE @lt_tabella` o `INTO @DATA(...)`) è **OBBLIGATORIO** all'interno delle istruzioni `SELECT`. La sua assenza causa un errore di sintassi."
+                },
+                {
+                  "testo": "**Sintassi Proibita: `REPORT ... FIXED-POINT ARITHMETIC.`**",
+                  "dettaglio": "L'aggiunta della clausola `FIXED-POINT ARITHMETIC` all'istruzione `REPORT` **non è riconosciuta dal compilatore** e causa un errore di sintassi."
+                }
+              ]
+            },
+            {
+              "tipo": "paragrafo",
+              "titolo": "CONSEGUENZA PRINCIPALE",
+              "testo": "A causa di questo comportamento, qualsiasi variabile ABAP utilizzata all'interno di un'istruzione `SELECT` (sia per `INTO` che per `WHERE` o `FOR ALL ENTRIES`) deve essere prefissata con il carattere `@`. Le dichiarazioni inline (`@DATA(...)`) sono supportate."
+            },
+            {
+              "tipo": "esempio_codice",
+              "titolo": "Sintassi SQL Obbligatoria ✅",
+              "linguaggio": "abap",
+              "stato": "corretto",
+              "codice": [
+                "DATA lt_tabella TYPE STANDARD TABLE OF sflight.",
+                "",
+                "SELECT *",
+                "  FROM sflight",
+                "  INTO TABLE @lt_tabella. \" <-- CORRETTO: Con '@' per host variable\""
+              ]
+            },
+            {
+              "tipo": "esempio_codice",
+              "titolo": "Sintassi SQL Proibita ❌",
+              "linguaggio": "abap",
+              "stato": "errato",
+              "codice": [
+                "\" ERRORE: L'assenza di '@' causa un fallimento della compilazione.\"",
+                "SELECT *",
+                "  FROM sflight",
+                "  INTO TABLE lt_tabella."
+              ]
+            }
+          ]
+        },
+        {
+          "tipo": "sottosezione",
+          "titolo": "Sintassi Open SQL: Classica",
+          "elementi": [
+            {
+              "tipo": "lista",
+              "punti": [
+                {
+                  "testo": "È **obbligatorio** usare la virgola (`,`) per separare i campi in una `SELECT`."
+                },
+                {
+                  "testo": "Sono supportati costrutti come `LEFT JOIN`, `SUM`, e `GROUP BY`."
+                }
+              ]
+            },
+            {
+              "tipo": "sottosezione_interna",
+              "titolo": "Capacità e Limiti di Open SQL (Dettaglio Stress Test)",
+              "elementi": [
+                {
+                  "tipo": "paragrafo",
+                  "testo": "I seguenti costrutti sono stati verificati e definiscono i limiti precisi della sintassi Open SQL nell'ambiente di riferimento."
+                },
+                {
+                  "tipo": "lista",
+                  "titolo": "✅ Funzionalità Supportate",
+                  "punti": [
+                    { "testo": "**Tipi di JOIN:**", "dettaglio": "`LEFT OUTER JOIN`, `INNER JOIN` su tabelle di database. `RIGHT OUTER JOIN` su tabelle di database."
+                    },
+                    { "testo": "**Aggregazioni e Raggruppamenti:**", "dettaglio": "Tutte le funzioni standard (`COUNT`, `SUM`, `AVG`, `MIN`, `MAX`) con `GROUP BY` e la clausola `HAVING` su tabelle di database."
+                    },
+                    { "testo": "**Espressioni nella Lista Campi:**", "dettaglio": "Costrutto `CASE`, funzione `CONCAT`, e operazioni aritmetiche di base (`+`, `-`, `*`)."
+                    },
+                    { "testo": "**Subquery (in WHERE):**", "dettaglio": "Subquery nella clausola `WHERE` con operatori come `=`, `IN`, e `EXISTS`."
+                    },
+                    { "testo": "**Operatori di Set:**", "dettaglio": "L'operatore `UNION` per combinare i risultati di più `SELECT`."
+                    }
+                  ]
+                },
+                {
+                  "tipo": "lista",
+                  "titolo": "❌ Funzionalità NON Supportate o Limitate",
+                  "punti": [
+                    { "testo": "**Subquery in `FROM` (Tabelle Derivate):**", "dettaglio": "Non è possibile usare una `SELECT` come fonte dati nella clausola `FROM` per tabelle derivate complesse (Es: `SELECT ... FROM ( SELECT ... ) AS derived_table.`)."
+                    },
+                    { "testo": "**Divisione (/) nelle Espressioni Aritmetiche:**", "dettaglio": "Nella lista campi di una `SELECT`, non è possibile usare l'operatore di divisione. Sono ammessi solo `+`, `-`, `*`."
+                    },
+                    { "testo": "**Decimali Letterali nelle Espressioni Aritmetiche:**", "dettaglio": "Non è possibile usare numeri con decimali (es. `0.9`) direttamente in un'espressione. L'operazione deve essere riespressa usando solo interi."
+                    }
+                  ]
+                },
+                {
+                  "tipo": "sottosezione_interna",
+                  "titolo": "Specificità JOIN su Tabelle Interne (Testato e Funzionante)",
+                  "elementi": [
+                    {
+                      "tipo": "paragrafo",
+                      "testo": "I test hanno rivelato che le `SELECT` su tabelle interne (`@itab`) hanno delle limitazioni specifiche rispetto alle `SELECT` su tabelle di database. In particolare, `RIGHT OUTER JOIN` e le funzioni di aggregazione (`SUM`, `GROUP BY`) non sono supportate direttamente e devono essere simulate."
+                    },
+                    {
+                      "tipo": "lista",
+                      "titolo": "✅ Funzionalità Supportate su Tabelle Interne",
+                      "punti": [
+                        { "testo": "**`INNER JOIN`:** Pienamente supportato."
+                        },
+                        { "testo": "**`LEFT OUTER JOIN`:** Pienamente supportato."
+                        },
+                        { "testo": "**`CASE` expression:** Pienamente supportato nella SELECT list."
+                        },
+                        { "testo": "**`ORDER BY`:** Pienamente supportato."
+                        },
+                        { "testo": "**`UP TO n ROWS`:** Pienamente supportato."
+                        }
+                      ]
+                    },
+                    {
+                      "tipo": "lista",
+                      "titolo": "❌ Funzionalità NON Supportate su Tabelle Interne (e Soluzioni)",
+                      "punti": [
+                        {
+                          "testo": "**`RIGHT OUTER JOIN`:** Non supportato direttamente.",
+                          "dettaglio": "Deve essere simulato invertendo le tabelle in un `LEFT OUTER JOIN`.",
+                          "esempio_corretto": [
+                            "\" Simulazione RIGHT OUTER JOIN",
+                            "SELECT h~id_header, h~desc_header, i~id_item, i~desc_item",
+                            "  FROM @lt_item AS i",
+                            "  LEFT OUTER JOIN @lt_header AS h ON i~id_header = h~id_header",
+                            "  INTO CORRESPONDING FIELDS OF TABLE lt_result_right."
+                          ]
+                        },
+                        {
+                          "testo": "**Funzioni di Aggregazione (`SUM`, `GROUP BY`):** Non supportate direttamente.",
+                          "dettaglio": "Devono essere simulate manualmente tramite `LOOP` e `COLLECT`. La tabella di destinazione per `COLLECT` deve avere una chiave definita e tutti i campi non-chiave devono essere numerici.",
+                          "esempio_corretto": [
+                            "\" Simulazione Aggregazione (SUM con COLLECT)",
+                            "LOOP AT lt_item INTO DATA(ls_item_for_agg).",
+                            "  READ TABLE lt_header TRANSPORTING NO FIELDS WITH KEY id_header = ls_item_for_agg-id_header.",
+                            "  IF sy-subrc = 0.",
+                            "    DATA(ls_agg_collect) = VALUE ty_s_result_agg(",
+                            "      id_header = ls_item_for_agg-id_header,",
+                            "      total_qty = ls_item_for_agg-qty_item",
+                            "    ).",
+                            "    COLLECT ls_agg_collect INTO lt_result_agg.",
+                            "  ENDIF.",
+                            "ENDLOOP."
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "tipo": "esempio_codice",
+                      "titolo": "Esempi di JOIN su Tabelle Interne (da Z_TEST2.abap)",
+                      "linguaggio": "abap",
+                      "codice": [
+                        "\" Dichiarazioni di esempio (necessarie per il contesto)",
+                        "TYPES: BEGIN OF ty_s_header,",
+                        "         id_header TYPE c LENGTH 10,",
+                        "         desc_header TYPE c LENGTH 50,",
+                        "         val_header TYPE i,",
+                        "       END OF ty_s_header.",
+                        "TYPES: ty_t_header TYPE STANDARD TABLE OF ty_s_header WITH EMPTY KEY.",
+                        "",
+                        "TYPES: BEGIN OF ty_s_item,",
+                        "         id_header TYPE c LENGTH 10,",
+                        "         id_item TYPE c LENGTH 10,",
+                        "         desc_item TYPE c LENGTH 50,",
+                        "         qty_item TYPE i,",
+                        "       END OF ty_s_item.",
+                        "TYPES: ty_t_item TYPE STANDARD TABLE OF ty_s_item WITH EMPTY KEY.",
+                        "",
+                        "TYPES: BEGIN OF ty_s_partner,",
+                        "         id_header TYPE c LENGTH 10,",
+                        "         id_partner TYPE c LENGTH 10,",
+                        "         name_partner TYPE c LENGTH 50,",
+                        "       END OF ty_s_partner.",
+                        "TYPES: ty_t_partner TYPE STANDARD TABLE OF ty_s_partner WITH EMPTY KEY.",
+                        "",
+                        "TYPES: BEGIN OF ty_s_result_inner,",
+                        "         id_header TYPE c LENGTH 10,",
+                        "         desc_header TYPE c LENGTH 50,",
+                        "         id_item TYPE c LENGTH 10,",
+                        "         desc_item TYPE c LENGTH 50,",
+                        "       END OF ty_s_result_inner.",
+                        "TYPES: ty_t_result_inner TYPE STANDARD TABLE OF ty_s_result_inner WITH EMPTY KEY.",
+                        "",
+                        "TYPES: BEGIN OF ty_s_result_left,",
+                        "         id_header TYPE c LENGTH 10,",
+                        "         desc_header TYPE c LENGTH 50,",
+                        "         id_item TYPE c LENGTH 10,",
+                        "         desc_item TYPE c LENGTH 50,",
+                        "       END OF ty_s_result_left.",
+                        "TYPES: ty_t_result_left TYPE STANDARD TABLE OF ty_s_result_left WITH EMPTY KEY.",
+                        "",
+                        "TYPES: BEGIN OF ty_s_result_right,",
+                        "         id_header TYPE c LENGTH 10,",
+                        "         desc_header TYPE c LENGTH 50,",
+                        "         id_item TYPE c LENGTH 10,",
+                        "         desc_item TYPE c LENGTH 50,",
+                        "       END OF ty_s_result_right.",
+                        "TYPES: ty_t_result_right TYPE STANDARD TABLE OF ty_s_result_right WITH EMPTY KEY.",
+                        "",
+                        "TYPES: BEGIN OF ty_s_result_multi,",
+                        "         id_header TYPE c LENGTH 10,",
+                        "         desc_header TYPE c LENGTH 50,",
+                        "         id_item TYPE c LENGTH 10,",
+                        "         desc_item TYPE c LENGTH 50,",
+                        "         name_partner TYPE c LENGTH 50,",
+                        "       END OF ty_s_result_multi.",
+                        "TYPES: ty_t_result_multi TYPE STANDARD TABLE OF ty_s_result_multi WITH EMPTY KEY.",
+                        "",
+                        "TYPES: BEGIN OF ty_s_result_agg,",
+                        "         id_header TYPE c LENGTH 10,",
+                        "         total_qty TYPE i,",
+                        "       END OF ty_s_result_agg.",
+                        "TYPES: ty_t_result_agg TYPE STANDARD TABLE OF ty_s_result_agg WITH NON-UNIQUE KEY id_header.",
+                        "",
+                        "TYPES: BEGIN OF ty_s_result_case,",
+                        "         id_header TYPE c LENGTH 10,",
+                        "         item_status TYPE c LENGTH 20,",
+                        "       END OF ty_s_result_case.",
+                        "TYPES: ty_t_result_case TYPE STANDARD TABLE OF ty_s_result_case WITH EMPTY KEY.",
+                        "",
+                        "DATA: lt_header  TYPE ty_t_header,",
+                        "      lt_item    TYPE ty_t_item,",
+                        "      lt_partner TYPE ty_t_partner.",
+                        "",
+                        "DATA: lt_result_inner TYPE ty_t_result_inner,",
+                        "      lt_result_left  TYPE ty_t_result_left,",
+                        "      lt_result_right TYPE ty_t_result_right,",
+                        "      lt_result_multi TYPE ty_t_result_multi,",
+                        "      lt_result_agg   TYPE ty_t_result_agg,",
+                        "      lt_result_case  TYPE ty_t_result_case.",
+                        "",
+                        "\" Popola le tabelle interne di test (omesso per brevità, vedi Z_TEST2.abap per i dati completi)",
+                        "",
+                        "\" INNER JOIN semplice",
+                        "SELECT h~id_header, h~desc_header, i~id_item, i~desc_item",
+                        "  FROM @lt_header AS h",
+                        "  INNER JOIN @lt_item AS i ON h~id_header = i~id_header",
+                        "  INTO CORRESPONDING FIELDS OF TABLE lt_result_inner.",
+                        "",
+                        "\" LEFT OUTER JOIN",
+                        "SELECT h~id_header, h~desc_header, i~id_item, i~desc_item",
+                        "  FROM @lt_header AS h",
+                        "  LEFT OUTER JOIN @lt_item AS i ON h~id_header = i~id_header",
+                        "  INTO CORRESPONDING FIELDS OF TABLE lt_result_left.",
+                        "",
+                        "\" Multi-table INNER JOIN",
+                        "SELECT h~id_header, h~desc_header, i~id_item, i~desc_item, p~name_partner",
+                        "  FROM @lt_header AS h",
+                        "  INNER JOIN @lt_item AS i ON h~id_header = i~id_header",
+                        "  INNER JOIN @lt_partner AS p ON h~id_header = p~id_header",
+                        "  INTO CORRESPONDING FIELDS OF TABLE lt_result_multi.",
+                        "",
+                        "\" LEFT OUTER JOIN con WHERE clause",
+                        "SELECT h~id_header, h~desc_header, i~id_item, i~desc_item",
+                        "  FROM @lt_header AS h",
+                        "  LEFT OUTER JOIN @lt_item AS i ON h~id_header = i~id_header",
+                        "  WHERE i~id_item = 'I001' OR i~id_item IS NULL",
+                        "  INTO CORRESPONDING FIELDS OF TABLE lt_result_left.",
+                        "",
+                        "\" JOIN con CASE expression nella SELECT list",
+                        "SELECT h~id_header,",
+                        "       CASE WHEN i~qty_item > 10 THEN 'Alto'",
+                        "            WHEN i~qty_item <= 10 THEN 'Basso'",
+                        "            ELSE 'N/A' END AS item_status",
+                        "  FROM @lt_header AS h",
+                        "  INNER JOIN @lt_item AS i ON h~id_header = i~id_header",
+                        "  INTO CORRESPONDING FIELDS OF TABLE lt_result_case.",
+                        "",
+                        "\" JOIN con ORDER BY",
+                        "SELECT h~id_header, h~desc_header, i~id_item, i~desc_item",
+                        "  FROM @lt_header AS h",
+                        "  INNER JOIN @lt_item AS i ON h~id_header = i~id_header",
+                        "  ORDER BY i~id_item ASCENDING",
+                        "  INTO CORRESPONDING FIELDS OF TABLE lt_result_inner.",
+                        "",
+                        "\" JOIN con UP TO n ROWS",
+                        "SELECT h~id_header, h~desc_header, i~id_item, i~desc_item",
+                        "  FROM @lt_header AS h",
+                        "  INNER JOIN @lt_item AS i ON h~id_header = i~id_header",
+                        "  INTO CORRESPONDING FIELDS OF TABLE lt_result_inner",
+                        "  UP TO 2 ROWS."
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tipo": "esempio_codice",
+                  "titolo": "esempio di join corretto con up to row messo in posizione corretta e @ messo sulla tabella interna",
+                  "linguaggio": "abap",
+                  "codice": [
+                    "SELECT vbak~vbeln,",
+                    "         vbap~posnr,",
+                    "         vbak~audat,",
+                    "         vbak~kunnr,",
+                    "         kna1~name1 AS nome_cliente,",
+                    "         vbap~matnr,",
+                    "         vbap~kwmeng,",
+                    "         vbap~vrkme,",
+                    "         vbuk~gbstk AS stato_generale",
+                    "    INTO CORRESPONDING FIELDS OF TABLE @lt_sd_data",
+                    "     UP TO 100 ROWS",
+                    "    FROM vbak",
+                    "    INNER JOIN vbap ON vbak~vbeln = vbap~vbeln",
+                    "    INNER JOIN vbuk ON vbak~vbeln = vbuk~vbeln",
+                    "    INNER JOIN kna1 ON vbak~kunnr = kna1~kunnr",
+                    "    WHERE vbak~vbtyp = 'C'."
+                  ]
+                }
+              ]
+            },
+            {
+              "tipo": "sottosezione",
+              "titolo": "1. La Clausola `INTO` Deve Essere l'Ultima",
+              "elementi": [
+                {
+                  "tipo": "paragrafo",
+                  "testo": "La regola più rigida emersa è che la clausola `INTO` (o `APPENDING`) deve essere posizionata alla **fine** dell'istruzione `SELECT`, dopo tutte le altre clausole come `FROM`, `JOIN`, `WHERE` e `GROUP BY`."
+                },
+                {
+                  "tipo": "esempio_codice",
+                  "titolo": "Sintassi ERRATA ❌",
+                  "linguaggio": "abap",
+                  "stato": "errato",
+                  "codice": [
+                    "SELECT ...",
+                    "INTO TABLE @lt_tabella \" <--- Errore: INTO è troppo presto\"",
+                    "FROM ...",
+                    "WHERE ...",
+                    "GROUP BY ... ."
+                  ]
+                },
+                {
+                  "tipo": "esempio_codice",
+                  "titolo": "Sintassi CORRETTA ✅",
+                  "linguaggio": "abap",
+                  "stato": "corretto",
+                  "codice": [
+                    "SELECT ...",
+                    "FROM ...",
+                    "WHERE ...",
+                    "GROUP BY ...",
+                    "INTO TABLE @lt_tabella. \" <--- Corretto: INTO è alla fine\""
+                  ]
+                }
+              ]
+            },
+            {
+              "tipo": "sottosezione",
+              "titolo": "2. La Clausola `UP TO n ROWS` Segue Sempre `INTO`",
+              "elementi": [
+                {
+                  "tipo": "paragrafo",
+                  "testo": "In combinazione con la regola precedente, la clausola `UP TO n ROWS` deve trovarsi **dopo** la clausola `INTO`. La sequenza finale corretta è quindi `... INTO ... UP TO n ROWS`."
+                },
+                {
+                  "tipo": "esempio_codice",
+                  "titolo": "Sintassi ERRATA ❌",
+                  "linguaggio": "abap",
+                  "stato": "errato",
+                  "codice": [
+                    "SELECT ...",
+                    "UP TO 50 ROWS \" <--- Errore: Posizione non valida\"",
+                    "INTO TABLE @lt_tabella",
+                    "FROM ... ."
+                  ]
+                },
+                {
+                  "tipo": "esempio_codice",
+                  "titolo": "Sintassi CORRETTA ✅",
+                  "linguaggio": "abap",
+                  "stato": "corretto",
+                  "codice": [
+                    "SELECT ...",
+                    "FROM ...",
+                    "INTO TABLE @lt_tabella",
+                    "  UP TO 50 ROWS. \" <--- Corretto: Segue INTO\""
+                  ]
+                }
+              ]
+            },
+            {
+              "tipo": "sottosezione",
+              "titolo": "3. ACCESO DINAMICO REGOLE",
+              "elementi": [
+                {
+                  "tipo": "sottosezione_interna",
+                  "titolo": "3.1 Creazione Dati e Accesso Dinamico (RTTI)",
+                  "elementi": [
+                    { "tipo": "paragrafo", "testo": "La `FORM f_test_create_data_dinamico` verifica le capacità di **Run-Time Type Information (RTTI)** del sistema."
+                    },
+                    { "tipo": "lista", "punti": [
+                        { "testo": "**`CREATE DATA gr_tabella_dati_dinamica TYPE TABLE OF (lv_nome_tabella).`**", "dettaglio": "Crea dinamicamente una tabella interna, la cui struttura dipende dal contenuto della variabile `lv_nome_tabella` (es. `'SFLIGHT'`)."
+                        },
+                        { "testo": "**`LOOP AT <gt_tabella_dinamica> ASSIGNING <gs_riga_dinamica>.`**", "dettaglio": "Itera sulla tabella appena creata. Il `field-symbol` `<gs_riga_dinamica>` assume dinamicamente la struttura corretta."
+                        },
+                        { "testo": "**`ASSIGN COMPONENT 'CARRID' OF STRUCTURE <gs_riga_dinamica> TO <gv_campo_dinamico>.`**", "dettaglio": "Accede al campo `'CARRID'` della struttura senza conoscerne il tipo a compile-time."
+                        }
+                    ]}
+                    ,
+                    { "tipo": "paragrafo", "testo": "**✅ Risultato del test:** conferma che il compilatore gestisce correttamente oggetti dati con struttura definita a runtime."
+                    }
+                  ]
+                },
+                {
+                  "tipo": "sottosezione_interna",
+                  "titolo": "3.2 SELECT con WHERE Dinamica",
+                  "elementi": [
+                    { "tipo": "paragrafo", "testo": "La `FORM f_test_select_dinamica` testa la capacità di `Open SQL` di accettare condizioni dinamiche."
+                    },
+                    { "tipo": "lista", "punti": [
+                        { "testo": "**`APPEND ... TO gt_condizioni_where.`**", "dettaglio": "Costruisce una `WHERE` dinamica, riga per riga, in una tabella di tipo `string`."
+                        },
+                        { "testo": "**`SELECT ... WHERE (gt_condizioni_where).`**", "dettaglio": "Utilizza la tabella interna per definire dinamicamente la clausola `WHERE`. ⚠️ Le parentesi sono obbligatorie per indicare che il contenuto è codice SQL."
+                        }
+                    ]}
+                    ,
+                    { "tipo": "paragrafo", "testo": "**✅ Risultato del test:** permette la creazione di query flessibili e personalizzate in base a logica o input runtime."
+                    }
+                  ]
+                },
+                {
+                  "tipo": "sottosezione_interna",
+                  "titolo": "3.3 PERFORM Dinamica (Corretta)",
+                  "elementi": [
+                    { "tipo": "paragrafo", "testo": "La `FORM f_test_perform_dinamica` valida l'uso corretto di `PERFORM` dinamico."
+                    },
+                    { "tipo": "lista", "punti": [
+                        { "testo": "**Nome della FORM:**", "dettaglio": "Deve essere lungo **max 30 caratteri** (es. `'F_SUB_CHIAMATA_DINAMICA'`)."
+                        },
+                        { "testo": "**`PERFORM (gv_nome_form_dinamica) IN PROGRAM (lv_nome_programma).`**", "dettaglio": "La sintassi corretta include le **parentesi** per evitare il dump `LOAD_PROGRAM_NOT_FOUND`."
+                        },
+                        { "testo": "**`\"#EC CALLED` o `##CALLED`**", "dettaglio": "Questo pragma va inserito nella FORM chiamata per sopprimere l'avviso di codice inutilizzato nel controllo sintattico esteso."
+                        }
+                    ]}
+                    ,
+                    { "tipo": "paragrafo", "testo": "**✅ Risultato del test:** dimostra che è possibile chiamare FORM in modo dinamico purché si usi la sintassi completa e corretta."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tipo": "sottosezione",
+              "titolo": "Disponibilità Campi e Sintassi Moderna",
+              "elementi": [
+                {
+                  "tipo": "sottosezione_interna",
+                  "titolo": "I Campi Standard S/4HANA non sono Garantiti",
+                  "elementi": [
+                    { "tipo": "paragrafo", "testo": "Abbiamo scoperto che un campo standard di `ACDOCA` come `SHKZG` (Indicatore Dare/Avere) non era disponibile nell'ambiente di test."
+                    },
+                    { "tipo": "paragrafo", "testo": "**Problema:** In sistemi S/4HANA Ibridi, migrati o con view di compatibilità, non è garantito che tutte le tabelle (specialmente quelle nuove come `ACDOCA`) espongano l'intera gamma di campi standard."
+                    },
+                    { "tipo": "paragrafo", "testo": "**Regola/Soluzione ✅:** Se il compilatore segnala un campo come \"sconosciuto\" nonostante sia standard, bisogna:\n1.  Verificare la sua esistenza nella definizione della tabella/vista attiva nel sistema (`SE11`).\n2.  Se mancante, trovare un campo alternativo per ottenere lo stesso risultato logico (nel nostro caso, abbiamo usato `BLART` al posto di `SHKZG` per testare l'espressione `CASE`)."
+                    }
+                  ]
+                },
+                {
+                  "tipo": "lista",
+                  "punti": [
+                    {
+                      "testo": "**Dichiarazioni Inline (`DATA(...)`): Supporto a Due Velocità",
+                      "dettaglio": "L'uso delle dichiarazioni inline è nettamente diviso tra contesti SQL e non-SQL.",
+                      "sottopunti": [
+                        {
+                          "stato": "proibito",
+                          "contesto": "**In Open SQL (SELECT):**",
+                          "spiegazione": "**NON SUPPORTATO**. A causa delle limitazioni dell'interprete SQL (vedi sezione 'SCOPERTA CRITICA'), l'uso di `@DATA(...)` in una `SELECT` è impossibile."
+                        },
+                        {
+                          "stato": "supportato",
+                          "contesto": "**In Logica ABAP Pura:**",
+                          "spiegazione": "**PIENAMENTE SUPPORTATO**. È la modalità preferita per dichiarare variabili al volo in contesti come: `LOOP AT ... INTO DATA(...)`, `READ TABLE ... INTO DATA(...)`, per ricevere risultati da metodi (`DATA(var) = ...`), con espressioni di tabella (`DATA(var) = itab[1]`) e con operatori come `COND` e `SWITCH`."
+                        }
+                      ]
+                    },
+                    { "testo": "**Sintassi Moderna (post 7.40): Supporto Misto.**", "dettaglio": "Operatori `COND` e `SWITCH` sono compatibili. **Non sono supportati** i \"String Templates\" (`|...|` o `&&`)."
+                    },
+                    { "testo": "**Object-Oriented ABAP: Supporto di Base.**", "dettaglio": "`TRY...CATCH` è pienamente funzionante. La libreria di classi di eccezione standard (`CX_...`) è incompleta. È necessario ripiegare sulla gestione errori classica (`sy-subrc`) per molte funzioni standard."
+                    },
+                    { "testo": "**Chiamate Dinamiche:**", "dettaglio": "Le chiamate `PERFORM` dinamiche richiedono la sintassi esplicita `IN PROGRAM sy-repid`."
+                    },
+                    { "testo": "**SELECTION-SCREEN: Rigorosamente Classica.**", "dettaglio": "I nomi degli elementi (`PARAMETERS`, `PUSHBUTTON`, etc.) non possono superare gli **8 caratteri**. La sintassi deve seguire le convenzioni storiche."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tipo": "sottosezione",
+              "titolo": "4. Field Symbols (Regole Avanzate e Limiti Scoperti)",
+              "elementi": [
+                {
+                  "tipo": "paragrafo",
+                  "testo": "I seguenti comportamenti sono stati verificati tramite test specifici e definiscono i limiti e le capacità avanzate dei Field Symbols nell'ambiente di riferimento."
+                },
+                {
+                  "tipo": "lista",
+                  "punti": [
+                    {
+                      "testo": "**`ASSIGN ... RANGE` (Offset/Lunghezza): Supporto Parziale.**",
+                      "dettaglio": "La sintassi `ASSIGN var+offset(lung) TO <fs>` è supportata, ma **solo per tipi di dati a lunghezza fissa** come `C`, `N`, `D`, `T`. L'utilizzo su un tipo `STRING` o `XSTRING` provoca un errore di sintassi."
+                    },
+                    {
+                      "testo": "**`ASSIGN LOCAL COPY OF`: Scope Locale Obbligatorio.**",
+                      "dettaglio": "Questa istruzione, che crea una copia locale di una variabile invece di un puntatore, è supportata. Tuttavia, il Field Symbol (`<fs>`) di destinazione **deve essere dichiarato localmente** (all'interno della FORM/METHOD), non nell'area di dichiarazione globale del programma."
+                    },
+                    {
+                      "testo": "**`IS ASSIGNED`: Utilizzo solo in Espressioni Logiche.**",
+                      "dettaglio": "Il controllo `<fs> IS ASSIGNED` è pienamente funzionante, ma può essere utilizzato **solo** all'interno di costrutti che si aspettano un'espressione logica (es. `IF`, `CHECK`, `WHILE`). Non è possibile usarlo direttamente in un'istruzione come `WRITE`."
+                    },
+                    {
+                      "testo": "**Modifica di Chiavi in Tabelle Ordinate/Hashed: Bloccata a Runtime.**",
+                      "dettaglio": "Il compilatore permette la sintassi per modificare un campo chiave di una tabella `SORTED` o `HASHED` tramite un field symbol (`<fs_riga>-campo_chiave = ...`). Tuttavia, l'esecuzione di tale istruzione provoca correttamente un **dump a runtime** (`TABLE_ILLEGAL_STATEMENT`) per proteggere l'integrità della tabella. Questo è il comportamento atteso e corretto."
+                    },
+                    {
+                      "testo": "**`CASTING TYPE`: Supportato.**",
+                      "dettaglio": "È possibile usare l'opzione `CASTING TYPE` per interpretare i dati in memoria come un tipo diverso (es. `ASSIGN struttura TO <fs> CASTING TYPE c`)."
+                    },
+                    {
+                      "testo": "**Piena Capacità Dinamica Confermata.**",
+                      "dettaglio": "Sono pienamente supportate le funzionalità dinamiche più potenti, inclusi `ASSIGN (nome_variabile) TO <fs>`, assegnazioni a catena, accesso a componenti di tabelle dinamiche e `ASSIGN ('(NOME_PROG)NOME_VAR') TO <fs>`."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tipo": "sezione",
+          "id_sezione": "2",
+          "titolo_sezione": "2. Regole e Requisiti Fondamentali per il Codice",
+          "elementi": [
+            {
+              "tipo": "sottosezione",
+              "titolo": "Lingua e Nomenclatura (Italiano Mandatorio)",
+              "elementi": [
+                {
+                  "tipo": "lista",
+                  "punti": [
+                    { "testo": "**Commenti:**", "dettaglio": "Esclusivamente in italiano, iniziando la riga con il doppio apice (`\"`). Devono spiegare il \"perché\" della logica."
+                    },
+                    { "testo": "**Nomenclatura:**", "dettaglio": "Tutti gli elementi definiti (variabili, costanti, tipi, FORM, INCLUDE, etc.) devono avere nomi in italiano, chiari e descrittivi."
+                    },
+                    {
+                      "testo": "**`PERFORM ... TABLES`:**",
+                      "dettaglio": "I parametri passati dopo `TABLES` devono essere separati da spazi, senza usare virgole. Non si deve usare nemmeno il segno di uguale (`=`). Es. corretto: `PERFORM nome_form TABLES tabella_1 tabella_2.`."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tipo": "sottosezione",
+              "titolo": "Convenzioni di Nomenclatura e Lunghezza",
+              "elementi": [
+                {
+                  "tipo": "lista",
+                  "punti": [
+                    { "testo": "**Prefissi Standard:**", "dettaglio": "`p_` (parametri), `so_` (select-options), `lt_` (tabelle locali), `ls_` (strutture locali), `gv_` (variabili globali), `gc_` (costanti globali)."
+                    },
+                    { "testo": "**Lunghezza Nomi:**", "dettaglio": "Elementi della `SELECTION-SCREEN`: **max 8 caratteri**. Tutti gli altri elementi: **max 30 caratteri**."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tipo": "sottosezione",
+              "titolo": "Struttura del Programma (Modulare con INCLUDE)",
+              "elementi": [
+                {
+                  "tipo": "lista_numerata",
+                  "punti": [
+                    { "testo": "**Programma Principale (Report Eseguibile):**", "dettaglio": "Deve fungere da contenitore per gli `INCLUDE`."
+                    },
+                    { "testo": "**INCLUDE Dati Globali (`ZNOME_PROGRAMMA_TOP`):**", "dettaglio": "**Contenuto:** Dichiarazioni di `TYPES`, `DATA`, `CONSTANTS`, `TABLES` e la definizione della `SELECTION-SCREEN`. **Unicità:** Tutte le dichiarazioni globali devono risiedere *esclusivamente* qui. **Dichiarazione `TABLES`:** Obbligatoria se si usano `PARAMETERS ... FOR tabella-campo` o `SELECT-OPTIONS ... FOR tabella-campo`. **Sintassi `MODIF ID`:** La sintassi corretta è `MODIF ID nome_id` (senza parentesi). Il nome dell'ID deve essere una variabile/costante di massimo **3 caratteri** (es. `CONSTANTS: mt1 TYPE c LENGTH 3 VALUE 'MT1'.`)."
+                    },
+                    { "testo": "**INCLUDE Logici:**", "dettaglio": "Almeno un `INCLUDE` per la logica applicativa principale (`FORM`). Se la logica è complessa o attivata da azioni distinte (es. più pulsanti), creare un `INCLUDE` separato per ciascuna funzionalità principale per migliorare la leggibilità e la manutenibilità."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tipo": "sottosezione",
+              "titolo": "Sintassi ABAP e Specificità del Compilatore",
+              "elementi": [
+                {
+                  "tipo": "sottosezione_interna",
+                  "titolo": "Sintassi Proibite",
+                  "elementi": [
+                    {
+                      "tipo": "lista",
+                      "punti": [
+                        { "testo": "Costruttore `VALUE type(...)` per popolare strutture/tabelle."
+                        },
+                        { "testo": "Definizione di tipi `MESH`."
+                        },
+                        { "testo": "Sintassi `BEGIN OF ENUM`."
+                        },
+                        { "testo": "Clausola `WITH` nell'istruzione `MESSAGE`."
+                        },
+                        { "testo": "String Templates (`|...|` o `&&`)."
+                        },
+                        {
+                          "testo": "Operatore `CS` (Contains String) nel costrutto `CASE`.",
+                          "dettaglio": "Il CASE supporta solo confronti di uguaglianza. Per condizioni come 'contiene stringa' è obbligatorio usare l'istruzione IF."
+                        },
+                        {
+                          "testo": "Dichiarazione inline `DATA(...)` nella sezione `TABLES` di una `CALL FUNCTION`."
+                        },
+                        {
+                          "testo": "PERFORM con l'opzione TABLES.",
+                          "dettaglio": "La sintassi `PERFORM ... TABLES ...` è obsoleta. Utilizzare `USING` o `CHANGING` per passare tabelle interne alle FORM in modo moderno e più chiaro.",
+                          "suggerimento": "Sostituire `PERFORM my_form TABLES itab1 itab2.` con `PERFORM my_form USING itab1 itab2.` o `PERFORM my_form CHANGING itab1 itab2.` e definire la FORM di conseguenza."
+                        },
+                        {
+                          "testo": "Escape di Host Variable in Open SQL (`@`)",
+                          "dettaglio": "L'uso del carattere chiocciola (`@`) per identificare le variabili ABAP (es. `INTO TABLE @lt_tabella` o `INTO @DATA(...)`) è **OBBLIGATORIO**. La sua assenza causa un errore di sintassi."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tipo": "sottosezione",
+                  "titolo": "Regole sull'Architettura del Database (S/4HANA Ibrido)",
+                  "elementi": [
+                    {
+                      "tipo": "lista",
+                      "punti": [
+                        { "testo": "**FI/CO:**", "dettaglio": "Tabella centrale: **`ACDOCA`**. Prioritizzare la lettura da questa. Chiave primaria `ACDOCA`: `RCLNT, RLDNR, RBUKRS, GJAHR, BELNR, DOCLN`. `BSEG` e `COEP` sono viste di compatibilità."
+                        },
+                        { "testo": "**MM-IM:**", "dettaglio": "Tabella centrale movimenti: **`MATDOC`**. `MSEG` e `MARD` sono ancora tabelle fisiche e leggibili. Lunghezza `MATNR`: 40 caratteri."
+                        },
+                        { "testo": "**SD:**", "dettaglio": "La \"Semplificazione del Modello Dati SD\" **NON è attiva**. Le tabelle di stato **`VBUK`** e **`VBUP`** sono fisiche e devono essere usate. Si utilizza il modulo di gestione del credito classico di SD."
+                        },
+                        { "testo": "**PP (MRP):**", "dettaglio": "Si utilizza il MRP classico e le sue tabelle (es. `MDKP`)."
+                        },
+                        { "testo": "**Gestione Output:**", "dettaglio": "Si utilizza esclusivamente la gestione output classica (`NAST`)."
+                        },
+                        { "testo": "**Tabelle Standard e Chiavi:**", "dettaglio": "Le tabelle classiche (MARA, EKKO, VBAK, etc.) sono confermate. La chiave della tabella `CSKS` include `DATBI`."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tipo": "sottosezione",
+                  "titolo": "Query SQL e Selezione Dati",
+                  "elementi": [
+                    {
+                      "tipo": "lista",
+                      "punti": [
+                        { "testo": "**Campi Ambigui nelle `JOIN`:**", "dettaglio": "Qualificare sempre con `tabella~campo`."
+                        },
+                        { "testo": "**`JOIN` vs. `FOR ALL ENTRIES`:**", "dettaglio": "Usare `JOIN` solo se si selezionano campi da tutte le tabelle. Altrimenti, preferire `FOR ALL ENTRIES` (verificando che la tabella driver non sia vuota)."
+                        },
+                        { "testo": "**`SELECT` nei `LOOP`:**", "dettaglio": "**Assolutamente proibito**. Pre-selezionare i dati."
+                        },
+                        { "testo": "**Selezione Campi:**", "dettaglio": "Se si selezionano campi specifici, definire un `TYPE` locale. Se si usa `SELECT *`, si può dichiarare la tabella interna sul tipo del dizionario."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tipo": "sottosezione",
+                  "titolo": "Gestione delle Incertezze e Correttezza delle Chiamate",
+                  "elementi": [
+                    {
+                      "tipo": "paragrafo",
+                      "testo": "> **Regola Cruciale - Non Inventare!**\n> Se non c'è certezza assoluta su collegamenti, campi, o funzionamento di BAPI/FM, **FERMARSI e CHIEDERE CHIARIMENTI**. Non inventare la soluzione."
+                    },
+                    {
+                      "tipo": "pattern_codice",
+                      "titolo": "Pattern per Chiamata BAPI Generica",
+                      "linguaggio": "abap",
+                      "codice": [
+                        "\"------------------------------\"",
+                        "\" DEFINIZIONE VARIABILI GENERICHE PER BAPI\"",
+                        "\"------------------------------\"",
+                        "DATA: lt_return_bapi    TYPE STANDARD TABLE OF bapiret2,",
+                        "      ls_return_bapi    TYPE bapiret2,",
+                        "      lv_bapi_success   TYPE abap_bool VALUE abap_true, \" Flag successo BAPI\"",
+                        "      lv_bapi_msg_txt   TYPE string.                   \" Messaggio BAPI per output\"",
+                        "",
+                        "FIELD-SYMBOLS: <fs_ret_bapi> TYPE bapiret2.",
+                        "",
+                        "\"------------------------------\"",
+                        "\" CHIAMATA BAPI (ESEMPIO - SOSTITUIRE CON BAPI REALE E SUOI PARAMETRI)\"",
+                        "\"------------------------------\"",
+                        "CALL FUNCTION 'NOME_BAPI_DA_USARE'  \" <--- SOSTITUIRE CON LA BAPI VERA\"",
+                        "\" EXPORTING\"",
+                        "\"   parametro_export_1    = valore_param_1\"",
+                        "  TABLES",
+                        "    return                = lt_return_bapi.",
+                        "",
+                        "\"------------------------------\"",
+                        "\" ANALISI TABELLA RETURN DELLA BAPI\"",
+                        "\"------------------------------\"",
+                        "LOOP AT lt_return_bapi ASSIGNING <fs_ret_bapi> WHERE type CA 'EA'. \" Errori (E) o Abbort (A)\"",
+                        "  lv_bapi_success = abap_false.",
+                        "  IF lv_bapi_msg_txt IS INITIAL.",
+                        "     lv_bapi_msg_txt = <fs_ret_bapi>-message.",
+                        "  ENDIF.",
+                        "ENDLOOP.",
+                        "",
+                        "\"------------------------------\"",
+                        "\" GESTIONE COMMIT / ROLLBACK POST BAPI\"",
+                        "\"------------------------------\"",
+                        "IF lv_bapi_success = abap_false.",
+                        "  CALL FUNCTION 'BAPI_TRANSACTION_ROLLBACK'.",
+                        "  MESSAGE lv_bapi_msg_txt TYPE 'E'. \" Visualizza messaggio di errore\"",
+                        "ELSE.",
+                        "  CALL FUNCTION 'BAPI_TRANSACTION_COMMIT'",
+                        "    EXPORTING",
+                        "      wait = 'X'.",
+                        "  IF sy-subrc = 0.",
+                        "     MESSAGE 'BAPI eseguita e commit effettuato con successo.' TYPE 'S'.",
+                        "  ENDIF.",
+                        "ENDIF."
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tipo": "sottosezione",
+                  "titolo": "Principio di Semplicità e Minimalismo",
+                  "elementi": [
+                    { "tipo": "paragrafo", "testo": "Il codice deve essere il più semplice e diretto possibile, implementando solo la logica minima indispensabile."
+                    }
+                  ]
+                },
+                {
+                  "tipo": "sottosezione",
+                  "titolo": "Gestione degli Errori (Semplificata e Chiara)",
+                  "elementi": [
+                    { "tipo": "paragrafo", "testo": "Usare esclusivamente `MESSAGE 'Testo' TYPE 'E'`. Non usare classi di eccezione."
+                    }
+                  ]
+                },
+                {
+                  "tipo": "sottosezione",
+                  "titolo": "Codice Pulito e Riutilizzo (DRY)",
+                  "elementi": [
+                    {
+                      "tipo": "lista",
+                      "punti": [
+                        { "testo": "Usare il Pretty Printer."
+                        },
+                        { "testo": "Se una logica si ripete, incapsularla in una `FORM`."
+                        },
+                        { "testo": "Rimuovere sempre variabili, `FORM` o altri elementi non utilizzati."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tipo": "sezione",
+              "id_sezione": "3",
+              "titolo_sezione": "3. Pattern di Codice Specifici",
+              "elementi": [
+                {
+                  "tipo": "sottosezione",
+                  "titolo": "Generazione ALV",
+                  "elementi": [
+                    {
+                      "tipo": "paragrafo",
+                      "testo": "**Metodologia Preferita (Default) per uso di alv a meno di escplita richiesta alv diversa: `CL_SALV_TABLE`**"
+                    },
+                    {
+                      "tipo": "pattern_codice",
+                      "titolo": "ALV con CL_SALV_TABLE e Gestione Eventi",
+                      "descrizione": "1. Definire la struttura dati di output.\n2. Opzionale: Definire una classe locale `lcl_evento_handler` per gli eventi.\n3. Nel flusso principale, estrarre i dati e chiamare una `FORM` per impostare l'ALV.\n4. Nella `FORM` di setup:\n   - Creare l'istanza con `cl_salv_table=>factory()`.\n   - Configurare funzioni, selezioni, colonne, etc.\n   - Registrare gli handler eventi con `SET HANDLER`.\n   - Impostare lo stato GUI con `set_screen_status()`.\n   - Visualizzare con `display()`.\n   - Gestire gli errori con `TRY...CATCH cx_salv_msg`."
+                    },
+                    {
+                      "tipo": "paragrafo",
+                      "testo": "**Metodologia Legacy (Solo su richiesta esplicita): `REUSE_ALV_GRID_DISPLAY`**"
+                    },
+                    {
+                      "tipo": "paragrafo",
+                      "testo": "1. **Regole Critiche:**\n   - Se si usa `DATA: BEGIN OF gt_finale OCCURS 0...`, la definizione deve essere nel report principale (non in un `INCLUDE`) e le righe non devono superare i 72 caratteri.\n2.  **Processo:**\n   - Generare il catalogo campi con `REUSE_ALV_FIELDCATALOG_MERGE`.\n   - Modificare il catalogo se necessario.\n   - Chiamare `REUSE_ALV_GRID_DISPLAY`.\n   - Implementare le `FORM` di callback per status GUI e comandi utente."
+                    },
+                    {
+                      "tipo": "pattern_codice",
+                      "titolo": "Pattern Completo per REUSE_ALV_GRID_DISPLAY",
+                      "descrizione": "Questo pattern, derivato da test diretti, mostra la chiamata completa alla funzione REUSE_ALV_GRID_DISPLAY con la maggior parte dei parametri standard. È utile per creare ALV complessi in programmi che non usano la metodologia a oggetti (CL_SALV_TABLE).",
+                      "linguaggio": "abap",
+                      "codice": [
+                        "\" 1. Dichiarazione Dati (da inserire nella sezione TOP o globale)\"",
+                        "DATA: gt_dati_alv         TYPE STANDARD TABLE OF sflight, \" Sostituire sflight con la propria struttura\"",
+                        "      gv_repid            TYPE sy-repid VALUE sy-repid.",
+                        "DATA: gs_layout           TYPE slis_layout_alv,",
+                        "      gt_fieldcat         TYPE slis_t_fieldcat_alv,",
+                        "      gt_sort             TYPE slis_t_sortinfo_alv,",
+                        "      gt_filter           TYPE slis_t_filter_alv,",
+                        "      gs_variant          TYPE disvariant,",
+                        "      gv_save             TYPE c VALUE 'A',",
+                        "      gv_exit_by_caller   TYPE c,",
+                        "      gs_selfield         TYPE slis_selfield.",
+                        "",
+                        "\" 2. Logica di chiamata (da inserire in una FORM)\"",
+                        "\" Popolare la tabella gt_dati_alv con i dati necessari\"",
+                        "SELECT * FROM sflight INTO TABLE gt_dati_alv UP TO 100 ROWS.",
+                        "",
+                        "\" (Opzionale) Popolare il catalogo campi, altrimenti viene generato in automatico\"",
+                        "\" CALL FUNCTION 'REUSE_ALV_FIELDCATALOG_MERGE' ...\"",
+                        "",
+                        "\" Impostare il layout (opzionale)\"",
+                        "gs_layout-zebra = 'X'.",
+                        "gs_layout-colwidth_optimize = 'X'.",
+                        "gs_layout-grid_title = 'Titolo del Mio ALV'.",
+                        "",
+                        "\" Chiamata alla funzione ALV\"",
+                        "CALL FUNCTION 'REUSE_ALV_GRID_DISPLAY'",
+                        "  EXPORTING",
+                        "    i_callback_program      = gv_repid",
+                        "    is_layout               = gs_layout",
+                        "    it_fieldcat             = gt_fieldcat",
+                        "    it_sort                 = gt_sort",
+                        "    it_filter               = gt_filter",
+                        "    i_save                  = gv_save",
+                        "    is_variant              = gs_variant",
+                        "  IMPORTING",
+                        "    e_exit_caused_by_caller = gv_exit_by_caller",
+                        "    es_selfield             = gs_selfield",
+                        "  TABLES",
+                        "    t_outtab                = gt_dati_alv",
+                        "  EXCEPTIONS",
+                        "    program_error           = 1",
+                        "    others                  = 2.",
+                        "IF sy-subrc <> 0.",
+                        "  MESSAGE ID sy-msgid TYPE sy-msgty NUMBER sy-msgno",
+                        "    WITH sy-msgv1 sy-msgv2 sy-msgv3 sy-msgv4.",
+                        "ENDIF."
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tipo": "sottosezione",
+                  "titolo": "Definizione e Gestione SELECTION-SCREEN (Input Utente)",
+                  "elementi": [
+                    {
+                      "tipo": "paragrafo",
+                      "testo": "Questa sezione dettaglia le regole, i pattern e le sintassi corrette per la creazione di schermate di selezione, basandosi sulle lezioni apprese e le specificità del compilatore."
+                    },
+                    {
+                      "tipo": "sottosezione_interna",
+                      "titolo": "Regole Sintattiche Fondamentali (Riepilogo)",
+                      "elementi": [
+                        {
+                          "tipo": "lista",
+                          "punti": [
+                            {
+                              "testo": "**Nomi degli Elementi <= 8 Caratteri:**",
+                              "dettaglio": "I nomi di `PARAMETERS`, `SELECT-OPTIONS` e `PUSHBUTTON` non devono superare gli 8 caratteri."
+                            },
+                            {
+                              "testo": "**Istruzione `TABLES` Obbligatoria:**",
+                              "dettaglio": "Per usare la sintassi `FOR tabella-campo` è obbligatorio dichiarare la tabella corrispondente (es. `TABLES: bkpf.`) nell'include TOP del programma. La sua assenza causa l'errore 'Field is unknown'."
+                            },
+                            {
+                              "testo": "**Lunghezze Esplicite da Evitare:**",
+                              "dettaglio": "Non specificare mai una lunghezza `(L)` quando si usa `AS CHECKBOX` o quando si usa `TYPE` per fare riferimento a un tipo del Dizionario Dati (es. `TYPE bukrs`). Il compilatore ignora la lunghezza o restituisce un errore di sintassi."
+                            },
+                            {
+                              "testo": "**Sintassi `PUSHBUTTON` Corretta:**",
+                              "dettaglio": "L'istruzione per creare un pulsante deve sempre iniziare con `SELECTION-SCREEN PUSHBUTTON`. Usare `PUSHBUTTON` da solo è un errore di sintassi."
+                            },
+                            {
+                              "testo": "**`MODIF ID` (ID Gruppo Modifica):**",
+                              "dettaglio": "L'identificativo assegnato a `MODIF ID` deve essere un **letterale di massimo 3 caratteri** (es. `MODIF ID ABC`). L'uso di variabili o costanti non è supportato."
+                            },
+                            {
+                              "testo": "**`MODIF ID` su `BLOCK`:**",
+                              "dettaglio": "Non è possibile usare `MODIF ID` su un `SELECTION-SCREEN BEGIN OF BLOCK` che contiene già l'opzione `WITH FRAME`. L'ID va applicato agli elementi interni al blocco (es. `PARAMETERS` o `SELECTION-SCREEN BEGIN OF LINE`)."
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "tipo": "sottosezione_interna",
+                      "titolo": "Pattern Strutturale Completo e Corretto",
+                      "elementi": [
+                        {
+                          "tipo": "pattern_codice",
+                          "titolo": "Esempio di SELECTION-SCREEN Corretta",
+                          "descrizione": "Questo esempio mostra l'implementazione corretta di vari elementi, rispettando tutte le regole di sintassi e struttura. Si assume una struttura a INCLUDE (TOP, EVT, F01).",
+                          "linguaggio": "abap",
+                          "codice": [
+                            "\"---- INIZIO INCLUDE Z_REPORT_TOP ----\"",
+                            "PROGRAM z_report_corretto.",
+                            "",
+                            "\" Istruzione OBBLIGATORIA per usare i campi di MARA e BKPF\"",
+                            "TABLES: mara, bkpf.",
+                            "",
+                            "\" Costanti per i gruppi di modifica dinamica (max 3 caratteri)\"",
+                            "CONSTANTS: gc_mg1 TYPE c LENGTH 3 VALUE 'MG1'.",
+                            "",
+                            "SELECTION-SCREEN BEGIN OF BLOCK b1 WITH FRAME TITLE TEXT-001.",
+                            "  \" CORRETTO: senza lunghezza esplicita perché TYPE fa riferimento al dizionario\"",
+                            "  PARAMETERS: p_werks   TYPE werks_d OBLIGATORY,",
+                            "              p_file    TYPE rlgrap-filename.",
+                            "SELECTION-SCREEN END OF BLOCK b1.",
+                            "",
+                            "SELECTION-SCREEN SKIP 1.",
+                            "",
+                            "SELECTION-SCREEN BEGIN OF BLOCK b2 WITH FRAME TITLE TEXT-002.",
+                            "  \" CORRETTO: reso possibile dalla dichiarazione TABLES\"",
+                            "  SELECT-OPTIONS: so_belnr FOR bkpf-belnr,",
+                            "                  so_mtart FOR mara-mtart NO-EXTENSION.",
+                            "SELECTION-SCREEN END OF BLOCK b2.",
+                            "",
+                            "SELECTION-SCREEN BEGIN OF BLOCK b3 WITH FRAME TITLE TEXT-003.",
+                            "  SELECTION-SCREEN BEGIN OF LINE.",
+                            "    SELECTION-SCREEN COMMENT 1(25) TEXT-004 FOR FIELD p_enable.",
+                            "    \" CORRETTO: senza lunghezza esplicita per AS CHECKBOX\"",
+                            "    PARAMETERS p_enable AS CHECKBOX.",
+                            "  SELECTION-SCREEN END OF LINE.",
+                            "",
+                            "  \" Parametro personalizzato con MODIF ID corretto\"",
+                            "  PARAMETERS p_dynpar TYPE c LENGTH 20 MODIF ID gc_mg1.",
+                            "",
+                            "  SELECTION-SCREEN ULINE.",
+                            "",
+                            "  \" CORRETTO: L'istruzione inizia con SELECTION-SCREEN\"",
+                            "  SELECTION-SCREEN PUSHBUTTON /10(20) btn_proc USER-COMMAND ucomm_proc.",
+                            "SELECTION-SCREEN END OF BLOCK b3.",
+                            "\"---- FINE INCLUDE Z_REPORT_TOP ----\""
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tipo": "sottosezione",
+                  "titolo": "Gestione chiamata alle Stampe SmartForm (Dinamica) da report abap",
+                  "elementi": [
+                    {
+                      "tipo": "pattern_codice",
+                      "linguaggio": "abap",
+                      "codice": [
+                        "DATA: p_form    TYPE tdsfname VALUE 'NOME_SMARTFORM_MAIUSCOLO',",
+                        "      fm_name   TYPE rs38l_fnam.",
+                        "",
+                        "DATA: ssfctrlop TYPE ssfctrlop,",
+                        "      ssfcompop TYPE ssfcompop.",
+                        "",
+                        "\" Ottiene il nome del modulo funzione\"",
+                        "CALL FUNCTION 'SSF_FUNCTION_MODULE_NAME'",
+                        "  EXPORTING",
+                        "    formname           = p_form",
+                        "  IMPORTING",
+                        "    fm_name            = fm_name",
+                        "  EXCEPTIONS",
+                        "    no_form            = 1",
+                        "    no_function_module = 2",
+                        "    OTHERS             = 3.",
+                        "IF sy-subrc <> 0.",
+                        "  MESSAGE ID sy-msgid TYPE 'E' NUMBER sy-msgno",
+                        "          WITH sy-msgv1 sy-msgv2 sy-msgv3 sy-msgv4.",
+                        "  EXIT.",
+                        "ENDIF.",
+                        "",
+                        "\" Impostazioni di output\"",
+                        "ssfcompop-tddest    = 'LP01'.",
+                        "ssfcompop-tdimmed   = 'X'.",
+                        "ssfcompop-tdnewid   = 'X'.",
+                        "ssfcompop-tddelete  = 'X'.",
+                        "",
+                        "\" Opzioni di controllo\"",
+                        "ssfctrlop-device    = 'PRINTER'.",
+                        "ssfctrlop-no_dialog = 'X'.",
+                        "ssfctrlop-preview   = 'X'.",
+                        "ssfctrlop-langu     = 'I'.",
+                        "",
+                        "\" Chiamata al modulo funzione dello SmartForm\"",
+                        "CALL FUNCTION fm_name",
+                        "  EXPORTING",
+                        "    control_parameters = ssfctrlop",
+                        "    output_options     = ssfcompop",
+                        "\"   *** INSERISCI QUI I PARAMETRI EXPORTING RICHIESTI DALLO SMARTFORM ***\"",
+                        "  IMPORTING",
+                        "    job_output_info    = DATA(ls_job_info)",
+                        "  EXCEPTIONS",
+                        "    formatting_error   = 1",
+                        "    internal_error     = 2",
+                        "    send_error         = 3",
+                        "    user_canceled      = 4",
+                        "    OTHERS             = 5.",
+                        "IF sy-subrc <> 0.",
+                        "  MESSAGE ID sy-msgid TYPE 'E' NUMBER sy-msgno",
+                        "          WITH sy-msgv1 sy-msgv2 sy-msgv3 sy-msgv4.",
+                        "ENDIF."
+                      ]
+                    },
+                    {
+                      "tipo": "paragrafo",
+                      "testo": "> **Nota:** È cruciale aggiungere i parametri `EXPORTING` e `TABLES` specifici dello SmartForm nella chiamata a `fm_name`."
+                    }
+                  ]
+                },
+                {
+                  "tipo": "sottosezione",
+                  "titolo": "Gestione Invio Email con Allegato (Generico)",
+                  "elementi": [
+                    {
+                      "tipo": "pattern_codice",
+                      "linguaggio": "abap",
+                      "codice": [
+                        "FORM f_send_email_generic",
+                        "  USING",
+                        "    VALUE(iv_subject)           TYPE so_obj_des",
+                        "    it_body                     TYPE bcsy_text",
+                        "    it_recipients               TYPE STANDARD TABLE OF ad_smtpadr",
+                        "    it_attachment_content       TYPE STANDARD TABLE OF string",
+                        "    VALUE(iv_attachment_name)   TYPE string",
+                        "    VALUE(iv_attachment_type)   TYPE so_obj_tp",
+                        "  CHANGING",
+                        "    cv_success                  TYPE abap_bool.",
+                        "",
+                        "  CLEAR cv_success.",
+                        "  IF it_recipients IS INITIAL.",
+                        "    RETURN.",
+                        "  ENDIF.",
+                        "",
+                        "  DATA: lo_bcs       TYPE REF TO cl_bcs,",
+                        "        lo_document  TYPE REF TO cl_document_bcs,",
+                        "        lo_recipient TYPE REF TO if_recipient_bcs.",
+                        "",
+                        "  TRY.",
+                        "      lo_bcs = cl_bcs=>create_persistent( ).",
+                        "      lo_document = cl_document_bcs=>create_document(",
+                        "        i_type    = 'RAW'",
+                        "        i_text    = it_body",
+                        "        i_subject = iv_subject ).",
+                        "",
+                        "      IF it_attachment_content IS NOT INITIAL.",
+                        "        DATA(lv_content_string) = concat_lines_of( table = it_attachment_content sep = cl_abap_char_utilities=>cr_lf ).",
+                        "        DATA(lt_content_bin) = cl_bcs_convert=>string_to_solix( iv_string = lv_content_string ).",
+                        "        DATA(lv_att_size) = xstrlen( cl_bcs_convert=>solix_to_xstring( lt_content_bin ) ).",
+                        "",
+                        "        lo_document->add_attachment(",
+                        "          i_attachment_type    = iv_attachment_type",
+                        "          i_attachment_subject = iv_attachment_name",
+                        "          i_attachment_size    = lv_att_size",
+                        "          i_att_content_hex    = lt_content_bin ).",
+                        "      ENDIF.",
+                        "",
+                        "      lo_bcs->set_document( lo_document ).",
+                        "",
+                        "      LOOP AT it_recipients INTO DATA(lv_recipient_addr).",
+                        "        lo_recipient = cl_cam_address_bcs=>create_internet_address( lv_recipient_addr ).",
+                        "        lo_bcs->add_recipient( i_recipient = lo_recipient ).",
+                        "      ENDLOOP.",
+                        "",
+                        "      IF lo_bcs->send( i_with_error_screen = 'X' ) = abap_true.",
+                        "        cv_success = abap_true.",
+                        "        COMMIT WORK.",
+                        "      ENDIF.",
+                        "    CATCH cx_bcs.",
+                        "      RETURN.",
+                        "  ENDTRY.",
+                        "ENDFORM."
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tipo": "sottosezione",
+                  "titolo": "Lettura File Excel da Frontend (Pattern Standard)",
+                  "elementi": [
+                    {
+                      "tipo": "sottosezione_interna",
+                      "titolo": "1. Selection-Screen",
+                      "elementi": [
+                        {
+                          "tipo": "pattern_codice",
+                          "linguaggio": "abap",
+                          "codice": [
+                            "SELECTION-SCREEN BEGIN OF BLOCK blocco_file WITH FRAME TITLE TEXT-001.",
+                            "  PARAMETERS: p_percorso_file TYPE rlgrap-filename OBLIGATORY.",
+                            "SELECTION-SCREEN END OF BLOCK blocco_file."
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "tipo": "sottosezione_interna",
+                      "titolo": "2. F4 Help per il Percorso",
+                      "elementi": [
+                        {
+                          "tipo": "pattern_codice",
+                          "linguaggio": "abap",
+                          "codice": [
+                            "AT SELECTION-SCREEN ON VALUE-REQUEST FOR p_percorso_file.",
+                            "  CALL FUNCTION 'F4_FILENAME'",
+                            "    IMPORTING",
+                            "      file_name = p_percorso_file."
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "tipo": "sottosezione_interna",
+                      "titolo": "3. Logica di Lettura e Mappatura",
+                      "elementi": [
+                        {
+                          "tipo": "pattern_codice",
+                          "linguaggio": "abap",
+                          "codice": [
+                            "\" 1. Definisci la struttura di destinazione\"",
+                            "TYPES: BEGIN OF ty_dati_excel,",
+                            "         id_prodotto TYPE char20,",
+                            "         descrizione TYPE char50,",
+                            "         prezzo      TYPE p DECIMALS 2,",
+                            "       END OF ty_dati_excel.",
+                            "DATA: lt_dati_finali TYPE STANDARD TABLE OF ty_dati_excel.",
+                            "",
+                            "\" 2. Leggi i dati grezzi dal file\"",
+                            "DATA: lt_dati_grezzi TYPE STANDARD TABLE OF alsmex_tabline.",
+                            "CALL FUNCTION 'TEXT_CONVERT_XLS_TO_SAP'",
+                            "  EXPORTING",
+                            "    i_line_header        = 'X' \" 'X' se il file ha una riga di intestazione\"",
+                            "    i_tab_raw_data       = lt_dati_grezzi",
+                            "    i_filename           = p_percorso_file",
+                            "  EXCEPTIONS",
+                            "    conversion_failed    = 1",
+                            "    OTHERS               = 2.",
+                            "IF sy-subrc <> 0.",
+                            "  MESSAGE 'Errore durante la lettura del file Excel.' TYPE 'E'.",
+                            "  LEAVE PROGRAM.",
+                            "ENDIF.",
+                            "",
+                            "\" 3. Mappa i dati grezzi nella tabella strutturata\"",
+                            "FIELD-SYMBOLS: <fs_grezzo> TYPE alsmex_tabline.",
+                            "LOOP AT lt_dati_grezzi ASSIGNING <fs_grezzo>.",
+                            "  APPEND INITIAL LINE TO lt_dati_finali ASSIGNING FIELD-SYMBOL(<fs_finale>).",
+                            "  SPLIT <fs_grezzo>-value AT cl_abap_char_utilities=>horizontal_tab",
+                            "    INTO <fs_finale>-id_prodotto",
+                            "         <fs_finale>-descrizione",
+                            "         <fs_finale>-prezzo.",
+                            "ENDLOOP."
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tipo": "sottosezione",
+                  "titolo": "Lettura File Excel e Mappatura in Tabella ABAP usando function ALSM_EXCEL_TO_INTERNAL_TABLE",
+                  "elementi": [
+                    {
+                      "tipo": "documentazione_estesa",
+                      "testo": "================================================================================\nDOCUMENTAZIONE: LETTURA FILE EXCEL E MAPPATURA IN TABELLA INTERNA ABAP\n================================================================================\n\nSCOPO DEL DOCUMENTO\n-------------------\nQuesta guida descrive i passaggi standard per implementare un report ABAP\nin grado di leggere i dati da un file Microsoft Excel (.xls) selezionato\ndall'utente e di trasferire tali dati in una tabella interna strutturata\nper successive elaborazioni.\n\nPREREQUISITI\n------------\n- Il file Excel da importare deve avere un formato semplice, preferibilmente .xls.\n- I dati nel file Excel devono essere contenuti in un singolo foglio.\n- I dati devono essere organizzati in colonne, con una riga di intestazione opzionale.\n- Il file deve trovarsi su un percorso accessibile dal PC dell'utente (frontend).\n\n--------------------------------------------------------------------------------\nSEZIONE 1: DEFINIZIONE DELLA SELECTION-SCREEN\n--------------------------------------------------------------------------------\n\nIl primo passo è creare un'interfaccia di selezione che permetta all'utente\ndi specificare il percorso del file da caricare.\n\n\"----------------------------------------------------------------------\n\" ESEMPIO DI CODICE PER LA SELECTION-SCREEN\n\"----------------------------------------------------------------------\nSELECTION-SCREEN BEGIN OF BLOCK blocco1 WITH FRAME TITLE TEXT-001.\n\" Il parametro 'p_percorso_file' memorizzerà il percorso completo del file.\n\" È di tipo 'rlgrap-filename', lo standard per i percorsi file.\n\" 'OBLIGATORY' rende il campo obbligatorio, l'utente non può lasciarlo vuoto.\n  PARAMETERS: p_percorso_file TYPE rlgrap-filename OBLIGATORY.\nSELECTION-SCREEN END OF BLOCK blocco1.\n\n\" NOTA:\n\" 'TEXT-001' è un Elemento di Testo (Text Element) che deve essere creato\n\" nel programma tramite la transazione SE38 (Goto -> Text elemen... [truncated]"
+                    }
+                  ]
+                },
+                {
+                  "tipo": "sottosezione",
+                  "titolo": "Creazione Popup di Conferma (POPUP_TO_CONFIRM)",
+                  "elementi": [
+                    {
+                      "tipo": "pattern_codice",
+                      "linguaggio": "abap",
+                      "codice": [
+                        "DATA:",
+                        "        lv_popup_title    TYPE string,          \" Titolo del popup\"",
+                        "        lv_text_for_popup TYPE string,          \" Testo completo per TEXT_QUESTION\"",
+                        "        lv_answer         TYPE c LENGTH 1,      \" Risposta dell'utente\"",
+                        "        lv_text_btn1        TYPE c LENGTH 60,",
+                        "        lv_text_btn2        TYPE c LENGTH 60,",
+                        "        lv_quickinfo_btn1   TYPE text132.",
+                        "",
+                        "    \" COSTRUISCO COSA METTERE NEL POPUP\"",
+                        "    CLEAR lv_text_for_popup.",
+                        "    CONCATENATE 'Materiale:' iv_matnr",
+                        "            INTO lv_text_for_popup SEPARATED BY space.",
+                        "",
+                        "    CONCATENATE lv_text_for_popup cl_abap_char_utilities=>newline",
+                        "                'Ultima E.M. (BWART 101) per ODA:' lv_ebeln '/' lv_ebelp",
+                        "            INTO lv_text_for_popup SEPARATED BY space.",
+                        "",
+                        "    CONCATENATE lv_text_for_popup cl_abap_char_utilities=>newline",
+                        "                'Doc. Materiale:' lv_belnr_mat 'del' lv_budat_char",
+                        "            INTO lv_text_for_popup SEPARATED BY space.",
+                        "",
+                        "    CONCATENATE lv_text_for_popup cl_abap_char_utilities=>newline cl_abap_char_utilities=>newline",
+                        "                'Vuoi visualizzare i dettagli dell''Ordine d''Acquisto?'",
+                        "            INTO lv_text_for_popup SEPARATED BY space.",
+                        "",
+                        "    \" Definizione testi per i bottoni e quickinfo\"",
+                        "    \" È consigliabile usare elementi di testo per la traducibilità, es. 'Visualizza ODA'(001)\"",
+                        "    lv_popup_title = 'Ultimo ODA Trovato (Entrata Merci)'.",
+                        "    lv_text_btn1 = 'Visualizza ODA'. \" o TEXT-001 se definito\"",
+                        "    lv_text_btn2 = 'Annulla'.       \" o TEXT-002 se definito\"",
+                        "    lv_quickinfo_btn1 = 'Visualizza dettagli Ordine d''Acquisto'. \" o TEXT-003 se definito\"",
+                        "",
+                        "    CALL FUNCTION 'POPUP_TO_CONFIRM'",
+                        "      EXPORTING",
+                        "        titlebar              = lv_popup_title",
+                        "        text_question         = lv_text_for_popup    \" Testo consolidato\"",
+                        "        text_button_1         = lv_text_btn1         \" Testo per il primo bottone\"",
+                        "        text_button_2         = lv_text_btn2         \" Testo per il secondo bottone\"",
+                        "        default_button        = '1'                  \" Pre-seleziona il bottone 1\"",
+                        "        display_cancel_button = SPACE                \" Non mostrare il bottone \"Cancel\" di sistema, usiamo i nostri 2\"",
+                        "        popup_type            = 'ICON_INFORMATION'   \" Tipo di icona da visualizzare\"",
+                        "        iv_quickinfo_button_1 = lv_quickinfo_btn1    \" Quickinfo per il bottone 1 (opzionale)\"",
+                        "      IMPORTING",
+                        "        answer                = lv_answer",
+                        "      EXCEPTIONS",
+                        "        text_not_found        = 1                    \" Se gli elementi di testo per i bottoni non sono trovati\"",
+                        "        OTHERS                = 2.",
+                        "",
+                        "    IF sy-subrc <> 0. \"  Errore  nella  chiamata  a  POPUP_TO_CONFIRM\"",
+                        "      IF sy-subrc = 1.",
+                        "        MESSAGE 'errore:  testo  non  trovato  ' TYPE 'E'.",
+                        "      ELSE.",
+                        "        MESSAGE 'errore:  errore  generico  ' TYPE 'E'.",
+                        "      ENDIF.",
+                        "    ENDIF.",
+                        "",
+                        "    IF lv_answer = '1'.",
+                        "      \"  L'utente  ha  confermato,  visualizza  l'ODA\"",
+                        "      IF lv_ebeln IS NOT INITIAL.",
+                        "",
+                        "          SET PARAMETER ID 'BES' FIELD lv_ebeln.",
+                        "          SET PARAMETER ID 'BSP' FIELD lv_ebelp.",
+                        "          CALL TRANSACTION 'ME23N' AND SKIP FIRST SCREEN.",
+                        "      ELSE.",
+                        "        MESSAGE 'Numero  Ordine  d  Acquisto  non  disponibile  per  la  visualizzazione' TYPE 'E'.",
+                        "      ENDIF.",
+                        "    ENDIF."
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tipo": "sottosezione",
+                  "titolo": "Pattern ALV Specifici (Esempi Completi dal Documento)",
+                  "elementi": [
+                    { "tipo": "pattern_codice", "titolo": "ALV Report con CL_SALV_TABLE e Gestione Eventi", "linguaggio": "abap", "codice": [
+                        "*--------------------------------------------------",
+                        "* Esempio: Esempio 1: ALV Report con Gestione Eventi e Checkbox",
+                        "*--------------------------------------------------",
+                        "",
+                        " REPORT z_test_salv_single_report.",
+                        "",
+                        "\"----------------------------------------------------------------------\"",
+                        "\" DICHIARAZIONI GLOBALI E TIPI\"",
+                        "\"----------------------------------------------------------------------\"",
+                        "TABLES: makt, mara. \" Dichiarazione di tabelle del dizionario dati (per accesso diretto ai campi)\"",
+                        "",
+                        "TYPES: BEGIN OF ty_s_output_alv,",
+                        "         box      TYPE abap_bool, \" Campo per checkbox di selezione riga\"",
+                        "         matnr    TYPE makt-matnr, \" Codice materiale\"",
+                        "         maktx    TYPE makt-maktx, \" Testo breve materiale\"",
+                        "         meins    TYPE mara-meins, \" Unità di misura base\"",
+                        "         mtart    TYPE mara-mtart, \" Tipo materiale\"",
+                        "       END OF ty_s_output_alv.",
+                        "",
+                        "DATA: gt_output_alv TYPE STANDARD TABLE OF ty_s_output_alv WITH EMPTY KEY.",
+                        "DATA: go_alv            TYPE REF TO cl_salv_table,",
+                        "      go_evento_handler TYPE REF TO lcl_evento_handler.",
+                        "",
+                        "CONSTANTS: gc_vero  TYPE abap_bool VALUE abap_true,",
+                        "           gc_falso TYPE abap_bool VALUE abap_false.",
+                        "",
+                        "\"----------------------------------------------------------------------\"",
+                        "\" DEFINIZIONE E IMPLEMENTAZIONE CLASSE LOCALE PER GESTIONE EVENTI ALV\"",
+                        "\"----------------------------------------------------------------------\"",
+                        "CLASS lcl_evento_handler DEFINITION FINAL.",
+                        "  PUBLIC SECTION.",
+                        "    METHODS: on_ucomm        FOR EVENT added_function OF cl_salv_events_table",
+                        "                             IMPORTING e_salv_function.",
+                        "    METHODS: on_double_click FOR EVENT double_click OF cl_salv_events_table",
+                        "                             IMPORTING row column.",
+                        "ENDCLASS.",
+                        "",
+                        "CLASS lcl_evento_handler IMPLEMENTATION.",
+                        "  METHOD on_ucomm.",
+                        "    PERFORM f_gestisci_ucomm_alv USING e_salv_function.",
+                        "  ENDMETHOD.",
+                        "",
+                        "  METHOD on_double_click.",
+                        "    DATA: ls_riga_cliccata TYPE ty_s_output_alv.",
+                        "    READ TABLE gt_output_alv INDEX row INTO ls_riga_cliccata.",
+                        "    IF sy-subrc = 0.",
+                        "      MESSAGE 'Doppio click sulla riga Materiale: ' && ls_riga_cliccata-matnr TYPE 'S'.",
+                        "    ENDIF.",
+                        "  ENDMETHOD.",
+                        "ENDCLASS.",
+                        "",
+                        "AT SELECTION-SCREEN OUTPUT.",
+                        "",
+                        "START-OF-SELECTION.",
+                        "  PERFORM f_estrai_dati.",
+                        "  PERFORM f_imposta_alv.",
+                        "",
+                        "FORM f_estrai_dati.",
+                        "",
+                        "ENDFORM.",
+                        "",
+                        "FORM f_imposta_alv.",
+                        "  IF gt_output_alv IS INITIAL.",
+                        "    MESSAGE 'Nessun dato da visualizzare.' TYPE 'I'.",
+                        "    EXIT.",
+                        "  ENDIF.",
+                        "",
+                        "  TRY.",
+                        "      cl_salv_table=>factory(",
+                        "        IMPORTING",
+                        "          r_salv_table = go_alv",
+                        "        CHANGING",
+                        "          t_table      = gt_output_alv ).",
+                        "",
+                        "      DATA(lo_funzioni) = go_alv->get_functions( ).",
+                        "      lo_funzioni->set_all( gc_vero ).",
+                        "",
+                        "      DATA(lo_selezioni) = go_alv->get_selections( ).",
+                        "      lo_selezioni->set_selection_mode( if_salv_c_selection_mode=>row_column ).",
+                        "",
+                        "      DATA(lo_colonne) = go_alv->get_columns( ).",
+                        "      lo_colonne->set_optimize( gc_vero ).",
+                        "",
+                        "      lo_colonne->get_column( 'MATNR' )->set_long_text( 'Codice Materiale' ).",
+                        "      lo_colonne->get_column( 'MAKTX' )->set_long_text( 'Descrizione Materiale' ).",
+                        "      lo_colonne->get_column( 'MEINS' )->set_long_text( 'Unità di Misura' ).",
+                        "      lo_colonne->get_column( 'MTART' )->set_long_text( 'Tipo Materiale' ).",
+                        "",
+                        "      lo_colonne->get_colum( 'BOX' )->set_visible( gc_falso ).",
+                        "",
+                        "      IF gc_vero = abap_true.",
+                        "        lo_colonne->get_column( 'MTART' )->set_visible( gc_falso ).",
+                        "      ENDIF.",
+                        "",
+                        "      CREATE OBJECT go_evento_handler.",
+                        "      DATA(lo_eventi) = go_alv->get_event( ).",
+                        "      SET HANDLER go_evento_handler->on_ucomm FOR lo_eventi.",
+                        "      SET HANDLER go_evento_handler->on_double_click FOR lo_eventi.",
+                        "",
+                        "      go_alv->set_screen_status(",
+                        "        pfstatus    = 'STANDARD_ALV'",
+                        "        report      = sy-repid ).",
+                        "",
+                        "      go_alv->display( ).",
+                        "",
+                        "    CATCH cx_salv_msg INTO DATA(lx_eccezione_salv).",
+                        "      MESSAGE lx_eccezione_salv->get_text( ) TYPE 'E'.",
+                        "  ENDTRY.",
+                        "ENDFORM.",
+                        "",
+                        "FORM f_gestisci_ucomm_alv USING iv_ucomm TYPE salv_de_function.",
+                        "  FIELD-SYMBOLS: <fs_riga_output> TYPE ty_s_output_alv.",
+                        "",
+                        "  CASE iv_ucomm.",
+                        "    WHEN 'PROO'.",
+                        "      DATA(lt_righe_selezionate) = go_alv->get_selections( )->get_selected_rows( ).",
+                        "",
+                        "      IF lt_righe_selezionate IS INITIAL.",
+                        "        MESSAGE 'Selezionare almeno una riga tramite checkbox.' TYPE 'S' DISPLAY LIKE 'W'.",
+                        "        EXIT.",
+                        "      END IF.",
+                        "",
+                        "      LOOP AT lt_righe_selezionate INTO DATA(lv_indice_riga).",
+                        "        READ TABLE gt_output_alv ASSIGNING <fs_riga_output> INDEX lv_indice_riga.",
+                        "        IF sy-subrc = 0.",
+                        "          MESSAGE |Processo la riga con materiale: { <fs_riga_output>-matnr }| TYPE 'I'.",
+                        "          <fs_riga_output>-box = gc_falso.",
+                        "        END IF.",
+                        "      ENDLOOP.",
+                        "",
+                        "      MESSAGE 'Elaborazione delle righe selezionate completata.' TYPE 'S'.",
+                        "      go_alv->refresh( ).",
+                        "",
+                        "    WHEN '&SALV_STANDARD_BACK' OR '&SALV_STANDARD_EXIT' OR '&SALV_STANDARD_CANCEL'.",
+                        "      LEAVE TO SCREEN 0.",
+                        "",
+                        "    WHEN OTHERS.",
+                        "  END CASE.",
+                        "ENDFORM."
+                      ]
+                    },
+                    { "tipo": "pattern_codice", "titolo": "ALV Gerarchico con cl_salv_hierseq_table", "linguaggio": "abap", "codice": [
+                        "REPORT z_report_gerarchico_sd.",
+                        "",
+                        "TABLES: vbak.",
+                        "",
+                        "TYPES:",
+                        "  BEGIN OF ty_s_livello_1, vbeln TYPE vbak-vbeln, erdat TYPE vbak-erdat, ernam TYPE vbak-ernam, vkorg TYPE vbak-vkorg, netwr TYPE vbak-netwr, END OF ty_s_livello_1,",
+                        "  BEGIN OF ty_s_livello_2, vbeln TYPE vbap-vbeln, posnr TYPE vbap-posnr, matnr TYPE vbap-matnr, arktx TYPE vbap-arktx, kwmeng TYPE vbap-kwmeng, zieme TYPE vbap-zieme, netwr TYPE vbap-netwr, END OF ty_s_livello_2.",
+                        "",
+                        "TYPES: ty_t_livello_1 TYPE STANDARD TABLE OF ty_s_livello_1, ty_t_livello_2 TYPE STANDARD TABLE OF ty_s_livello_2.",
+                        "",
+                        "DATA: gt_livello_1 TYPE ty_t_livello_1, gt_livello_2 TYPE ty_t_livello_2.",
+                        "",
+                        "CLASS lcl_gestore_eventi DEFINITION FINAL.",
+                        "  PUBLIC SECTION.",
+                        "    METHODS: on_doppio_click FOR EVENT double_click OF cl_salv_events_hierseq IMPORTING level row column.",
+                        "ENDCLASS.",
+                        "",
+                        "CLASS lcl_gestore_eventi IMPLEMENTATION.",
+                        "  METHOD on_doppio_click.",
+                        "    MESSAGE |Doppio click sul Livello { level }, Riga n. { row }, Colonna '{ column }'.| TYPE 'S'.",
+                        "  ENDMETHOD.",
+                        "ENDCLASS.",
+                        "",
+                        "SELECTION-SCREEN BEGIN OF BLOCK b1 WITH FRAME TITLE TEXT-001.",
+                        "  SELECT-OPTIONS: so_vbeln FOR vbak-vbeln.",
+                        "SELECTION-SCREEN END OF BLOCK b1.",
+                        "",
+                        "START-OF-SELECTION.",
+                        "  PERFORM f_seleziona_dati_vendita.",
+                        "  IF gt_livello_1 IS NOT INITIAL.",
+                        "    PERFORM f_visualizza_gerarchia_salv.",
+                        "  ELSE.",
+                        "    MESSAGE 'Nessun dato trovato.' TYPE 'I'.",
+                        "  ENDIF.",
+                        "",
+                        "FORM f_seleziona_dati_vendita.",
+                        "  SELECT vbeln, erdat, ernam, vkorg, netwr FROM vbak INTO CORRESPONDING FIELDS OF TABLE @gt_livello_1 WHERE vbeln IN @so_vbeln.",
+                        "  IF sy-subrc <> 0 OR gt_livello_1 IS INITIAL. CLEAR: gt_livello_1, gt_livello_2. RETURN. ENDIF.",
+                        "  SELECT vbeln, posnr, matnr, arktx, kwmeng, zieme, netwr FROM vbap INTO CORRESPONDING FIELDS OF TABLE @gt_livello_2 FOR ALL ENTRIES IN @gt_livello_1 WHERE vbeln = @gt_livello_1-vbeln.",
+                        "ENDFORM.",
+                        "",
+                        "FORM f_visualizza_gerarchia_salv.",
+                        "  DATA: lo_alv_gerarchico TYPE REF TO cl_salv_hierseq_table, lt_legame TYPE salv_t_hierseq_binding, ls_legame TYPE salv_s_hierseq_binding.",
+                        "  ls_legame-master = 'VBELN'. ls_legame-slave  = 'VBELN'. APPEND ls_legame TO lt_legame.",
+                        "  TRY.",
+                        "      cl_salv_hierseq_table=>factory(",
+                        "        EXPORTING t_binding_level1_level2 = lt_legame",
+                        "        IMPORTING r_hierseq = lo_alv_gerarchico",
+                        "        CHANGING t_table_level1 = gt_livello_1",
+                        "                 t_table_level2 = gt_livello_2 ).",
+                        "",
+                        "      DATA(lo_gestore_eventi) = NEW lcl_gestore_eventi( ).",
+                        "      DATA(lo_eventi) = lo_alv_gerarchico->get_event( ).",
+                        "      SET HANDLER lo_gestore_eventi->on_doppio_click FOR lo_eventi.",
+                        "",
+                        "      lo_alv_gerarchico->display( ).",
+                        "    CATCH cx_salv_data_error INTO DATA(lx_errore_dati).",
+                        "      MESSAGE lx_errore_dati TYPE 'E'.",
+                        "  ENDTRY.",
+                        "ENDFORM."
+                      ]
+                    },
+                    { "tipo": "pattern_codice", "titolo": "ALV Legacy con reuse_alv_grid_display", "linguaggio": "abap", "codice": [
+                        "REPORT zdemo_alv_fedele.",
+                        "",
+                        "TABLES: vbrk, kna1.",
+                        "",
+                        "* La struttura deve essere nel report principale e le righe < 72 caratteri.",
+                        "DATA:",
+                        "  BEGIN OF gt_finale OCCURS 0,",
+                        "    ceck         TYPE c,",
+                        "    importo_calc TYPE p DECIMALS 2,",
+                        "    vbeln        LIKE vbrk-vbeln,",
+                        "    waerk        LIKE vbrk-waerk,",
+                        "    fkart        LIKE vbrk-fkart,",
+                        "    fkdat        LIKE vbrk-fkdat,",
+                        "    kunag        LIKE vbrk-kunag,",
+                        "    name1        LIKE kna1-name1,",
+                        "    ort01        LIKE kna1-ort01,",
+                        "  END OF gt_finale.",
+                        "",
+                        "START-OF-SELECTION.",
+                        "  PERFORM f_visualizza_alv_vecchio.",
+                        "",
+                        "FORM f_visualizza_alv_vecchio.",
+                        "  DATA: lt_fcat   TYPE slis_t_fieldcat_alv, ls_layout TYPE slis_layout_alv.",
+                        "  ls_layout-zebra = 'X'.",
+                        "  ls_layout-grid_title = 'Elenco Fatture'.",
+                        "",
+                        "  CALL FUNCTION 'REUSE_ALV_FIELDCATALOG_MERGE'",
+                        "    EXPORTING i_program_name = sy-repid, i_internal_tabname = 'GT_FINALE', i_inclname = sy-repid",
+                        "    CHANGING ct_fieldcat = lt_fcat.",
+                        "",
+                        "  CALL FUNCTION 'REUSE_ALV_GRID_DISPLAY'",
+                        "    EXPORTING i_callback_program = sy-repid, is_layout = ls_layout, it_fieldcat = lt_fcat",
+                        "    TABLES t_outtab = gt_finale[].",
+                        "ENDFORM."
+                      ]
+                    },
+                    { "tipo": "pattern_codice", "titolo": "ALV in Dynpro con cl_gui_alv_grid", "linguaggio": "abap", "codice": [
+                        "REPORT z_test_cl_gui_alv_grid.",
+                        "",
+                        "DATA: go_contenitore TYPE REF TO cl_gui_custom_container, go_griglia_alv TYPE REF TO cl_gui_alv_grid.",
+                        "DATA: gt_dati_voli TYPE STANDARD TABLE OF sflight.",
+                        "",
+                        "START-OF-SELECTION.",
+                        "  SELECT * FROM sflight INTO TABLE @gt_dati_voli UP TO 100 ROWS.",
+                        "  IF gt_dati_voli IS NOT INITIAL. CALL SCREEN 100. ENDIF.",
+                        "",
+                        "MODULE status_0100 OUTPUT.",
+                        "  SET PF-STATUS 'STATUS_0100'.",
+                        "  PERFORM f_visualizza_griglia_alv.",
+                        "ENDMODULE.",
+                        "",
+                        "MODULE user_command_0100 INPUT.",
+                        "  CASE sy-ucomm.",
+                        "    WHEN 'BACK'. LEAVE TO SCREEN 0.",
+                        "  ENDCASE.",
+                        "ENDMODULE.",
+                        "",
+                        "FORM f_visualizza_griglia_alv.",
+                        "  IF go_contenitore IS NOT BOUND.",
+                        "    CREATE OBJECT go_contenitore EXPORTING container_name = 'CONTENITORE_ALV'.",
+                        "    CREATE OBJECT go_griglia_alv EXPORTING i_parent = go_contenitore.",
+                        "",
+                        "    CALL METHOD go_griglia_alv->set_table_for_first_display",
+                        "      CHANGING  it_outtab = gt_dati_voli",
+                        "                it_fieldcatalog = lt_fieldcat. \" lt_fieldcat deve essere popolato\"",
+                        "  ENDIF.",
+                        "ENDFORM."
+                      ]
+                    },
+                    { "tipo": "pattern_codice", "titolo": "ALV in Popup senza Dynpro con reuse_alv_popup_to_select", "linguaggio": "abap", "codice": [
+                        "REPORT z_prototipo_solo_popup.",
+                        "",
+                        "TYPES: BEGIN OF ty_s_dati_popup, id TYPE i, descrizione TYPE string, END OF ty_s_dati_popup.",
+                        "TYPES: ty_t_dati_popup TYPE STANDARD TABLE OF ty_s_dati_popup.",
+                        "",
+                        "START-OF-SELECTION.",
+                        "  PERFORM f_mostra_il_popup.",
+                        "",
+                        "FORM f_mostra_il_popup.",
+                        "  DATA: lt_dati_per_popup TYPE ty_t_dati_popup, lt_catalogo_campi_pop TYPE slis_t_fieldcat_alv, ls_selezione_popup TYPE slis_selfield.",
+                        "  lt_dati_per_popup = VALUE #( ( id = 10 descrizione = 'Opzione 1' ) ( id = 20 descrizione = 'Opzione 2' ) ).",
+                        "  PERFORM f_crea_catalogo_manuale CHANGING lt_catalogo_campi_pop.",
+                        "  CALL FUNCTION 'REUSE_ALV_POPUP_TO_SELECT'",
+                        "    EXPORTING i_title = 'Seleziona', i_selection = 'X', it_fieldcat = lt_catalogo_campi_pop",
+                        "    IMPORTING es_selfield = ls_selezione_popup",
+                        "    TABLES t_outtab = lt_dati_per_popup.",
+                        "",
+                        "  IF sy-subrc = 0 AND ls_selezione_popup-exit <> 'X'.",
+                        "    READ TABLE lt_dati_per_popup INTO DATA(ls_riga) INDEX ls_selezione_popup-tabindex.",
+                        "    MESSAGE |Hai selezionato l'ID: { ls_riga-id }| TYPE 'S'.",
+                        "  ENDIF.",
+                        "ENDFORM.",
+                        "",
+                        "FORM f_crea_catalogo_manuale CHANGING ct_catalogo_campi TYPE slis_t_fieldcat_alv.",
+                        "  DATA: ls_campo TYPE slis_fieldcat_alv.",
+                        "  ls_campo-col_pos = 1. ls_campo-fieldname = 'ID'. APPEND ls_campo TO ct_catalogo_campi.",
+                        "  ls_campo-col_pos = 2. ls_campo-fieldname = 'DESCRIZIONE'. APPEND ls_campo TO ct_catalogo_campi.",
+                        "ENDFORM."
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tipo": "sottosezione",
+                  "titolo": "Download su File",
+                  "elementi": [
+                    { "tipo": "pattern_codice", "titolo": "Download Excel con GUI_DOWNLOAD", "linguaggio": "abap", "codice": [
+                        "REPORT zdemo_gui_download_template.",
+                        "",
+                        "TYPES: BEGIN OF ty_dati_vendita, vbeln TYPE vbak-vbeln, posnr TYPE vbap-posnr, matnr TYPE vbap-matnr, END OF ty_dati_vendita.",
+                        "DATA gt_dati_vendita TYPE STANDARD TABLE OF ty_dati_vendita.",
+                        "",
+                        "START-OF-SELECTION.",
+                        "  PERFORM f_seleziona_dati.",
+                        "  IF gt_dati_vendita IS NOT INITIAL. PERFORM f_esporta_con_gui_download. ENDIF.",
+                        "",
+                        "FORM f_seleziona_dati.",
+                        "  SELECT vbak~vbeln, vbap~posnr, vbap~matnr FROM vbak INNER JOIN vbap ON vbak~vbeln = vbap~vbeln UP TO 100 ROWS INTO TABLE @gt_dati_vendita.",
+                        "ENDFORM.",
+                        "",
+                        "FORM f_esporta_con_gui_download.",
+                        "  DATA: lt_dati_per_download TYPE STANDARD TABLE OF string, lv_riga_stringa TYPE string, lv_intestazione TYPE string, lv_nome_file_proposto TYPE string.",
+                        "  CONSTANTS: gc_separatore TYPE c VALUE cl_abap_char_utilities=>horizontal_tab.",
+                        "",
+                        "  lv_intestazione = 'Documento' && gc_separatore && 'Posizione' && gc_separatore && 'Materiale'.",
+                        "  APPEND lv_intestazione TO lt_dati_per_download.",
+                        "",
+                        "  LOOP AT gt_dati_vendita INTO DATA(gs_dati_vendita).",
+                        "    lv_riga_stringa = gs_dati_vendita-vbeln && gc_separatore && gs_dati_vendita-posnr && gc_separatore && gs_dati_vendita-matnr.",
+                        "    APPEND lv_riga_stringa TO lt_dati_per_download.",
+                        "  ENDLOOP.",
+                        "",
+                        "  lv_nome_file_proposto = 'ReportVendite.xls'.",
+                        "",
+                        "  CALL FUNCTION 'GUI_DOWNLOAD'",
+                        "    EXPORTING",
+                        "      filename = lv_nome_file_proposto",
+                        "      filetype = 'ASC'",
+                        "    TABLES",
+                        "      data_tab = lt_dati_per_download",
+                        "    EXCEPTIONS",
+                        "      OTHERS = 22.",
+                        "  IF sy-subrc <> 0.",
+                        "    MESSAGE 'Errore nel download.' TYPE 'E'.",
+                        "  ENDIF.",
+                        "ENDFORM."
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tipo": "sezione",
+              "id_sezione": "5",
+              "titolo_sezione": "5. Pattern di Codice Utente (Testati e Funzionanti)",
+              "elementi": [
+                {
+                  "tipo": "paragrafo",
+                  "testo": "Questa sezione è dedicata agli esempi di codice forniti dall'utente, testati e confermati come funzionanti nell'ambiente di sviluppo specifico."
+                },
+                {
+                  "tipo": "pattern_codice",
+                  "titolo": "TEMPLATE: Inserisci qui il titolo del tuo codice",
+                  "descrizione": "Inserisci qui una breve descrizione di cosa fa il codice, a cosa serve e perché è utile.",
+                  "linguaggio": "abap",
+                  "codice": [
+                    "\" Incolla qui il tuo codice ABAP testato e funzionante.\"",
+                    "\" Assicurati che sia completo e leggibile.\"",
+                    "",
+                    "REPORT Z_MIO_REPORT_FUNZIONANTE.",
+                    "",
+                    "START-OF-SELECTION.",
+                    "  WRITE: / 'Questo è un template per il tuo codice.'."
+                  ]
+                }
+              ]
+            },
+            {
+              "tipo": "sezione",
+              "id_sezione": "6",
+              "titolo_sezione": "6. Regole Finali del Processo",
+              "elementi": [
+                {
+                  "tipo": "lista",
+                  "punti": [
+                    { "testo": "**Revisione Interna:**", "dettaglio": "Effettuare sempre una revisione del codice generato per coerenza con queste direttive prima della consegna."
+                    },
+                    { "testo": "**Fornitura Codice Completo:**", "dettaglio": "Ad ogni risposta, fornire sempre il codice completo e aggiornato."
+                    },
+                    { "testo": "**Elementi di Testo:**", "dettaglio": "Prevedere l'uso di Elementi di Testo (es. `TEXT-001`) per tutti i testi hardcoded nell'interfaccia e indicare quali sono stati previsti."
+                    },
+                    { "testo": "**Operazioni Post-Generazione:**", "dettaglio": "Se sono necessarie operazioni manuali (creare elementi di testo, stati GUI), fornire una lista chiara dei passaggi."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }

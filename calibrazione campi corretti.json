@@ -1,0 +1,78 @@
+{
+  "titolo_report": "Report Finale di Calibrazione e Risoluzione Problemi",
+  "dati_generali": {
+    "data": "10.07.2025",
+    "autore": "abap json (in collaborazione con l'utente)",
+    "obiettivo": "Creare una suite di report ABAP e testare pattern di codice fondamentali, calibrandone la struttura e la logica per garantire la piena compatibilità con un ambiente S/4HANA Ibrido con caratteristiche uniche."
+  },
+  "riepilogo_problemi": [
+    {
+      "id_problema": "CO-01",
+      "titolo_problema": "Errore di Compilazione: Interfaccia PERFORM ... CHANGING Anomala",
+      "problema_descrizione": "Un errore `Different number of parameters` si verificava quando si passava una tabella di tipo `RANGE` a una `FORM`.",
+      "diagnosi_tecnica": "Il parser del compilatore ABAP dell'ambiente 'spezzava' erroneamente l'istruzione `...TYPE RANGE OF...`, interpretandola come la definizione di parametri multipli invece che di uno singolo.",
+      "soluzione_adottata": "Abbandonare il passaggio di tabelle `RANGE` come parametri e utilizzare una variabile globale, bypassando l'interfaccia problematica."
+    },
+    {
+      "id_problema": "DD-01",
+      "titolo_problema": "Problema di Logica: Descrizioni dei Campi Vuote",
+      "problema_descrizione": "La colonna con la descrizione dei campi tecnici risultava vuota nella maggior parte dei casi.",
+      "diagnosi_tecnica": "La causa è duplice: 1) Molti campi nel dizionario dati del sistema non sono associati a un Data Element (`ROLLNAME` vuoto in `DD03L`). 2) La tabella `DD03L` del sistema non contiene campi di fallback per le etichette dirette (es. `SCRTEXT_M`).",
+      "soluzione_adottata": "Il programma è stato modificato per cercare la descrizione solo se il campo `ROLLNAME` è presente; altrimenti la descrizione rimane vuota, riflettendo la realtà del dizionario dati."
+    },
+    {
+      "id_problema": "MEM-01",
+      "titolo_problema": "Errore di Runtime: TSV_TNEW_PAGE_ALLOC_FAILED (Memory Dump)",
+      "problema_descrizione": "L'analisi dei campi del dizionario causava un errore di esaurimento memoria.",
+      "diagnosi_tecnica": "La `SELECT` sulla tabella dei testi (`DD04T`) era guidata da una lista di `ROLLNAME` con molti duplicati, causando un'esplosione della memoria.",
+      "soluzione_adottata": "Implementata una logica di ottimizzazione che prima crea una lista di `ROLLNAME` unici e solo dopo esegue la `SELECT`."
+    },
+    {
+      "id_problema": "ALV-01",
+      "titolo_problema": "Problema di Visualizzazione: Colonne Mancanti nell'ALV",
+      "problema_descrizione": "Alcune colonne non venivano visualizzate nell'output di `CL_SALV_TABLE`.",
+      "diagnosi_tecnica": "Il framework `CL_SALV_TABLE` è case-sensitive e richiede che i nomi dei campi nella definizione della struttura di output (`TYPES`) siano in MAIUSCOLO.",
+      "soluzione_adottata": "Tutti i nomi dei campi nella definizione `TYPES` sono stati convertiti in maiuscolo."
+    },
+    {
+      "id_problema": "EXEC-01",
+      "titolo_problema": "Anomalia Struttura Spool: `ABAPLIST` non standard",
+      "problema_descrizione": "Il tentativo di leggere l'output di un report sottomesso con `SUBMIT ... EXPORTING LIST TO MEMORY` falliva.",
+      "diagnosi_tecnica": "La struttura `ABAPLIST` nel sistema è risultata non standard, priva del componente `LIST_LINE` e basata su una struttura per la registrazione RFC, rendendo impossibile la lettura diretta del testo.",
+      "soluzione_adottata": "Utilizzo del modulo funzione `LIST_TO_ASCI` per convertire la struttura dati grezza dello spool in una tabella di testo semplice (ASCII) prima della visualizzazione."
+    },
+    {
+      "id_problema": "SYN-01",
+      "titolo_problema": "Errore di Sintassi: Limitazioni del Compilatore",
+      "problema_descrizione": "Sono stati riscontrati errori di sintassi su costrutti validi in versioni ABAP più recenti.",
+      "diagnosi_tecnica": "Il compilatore dell'ambiente non supporta alcune sintassi moderne, come le chiamate a catena per l'istruzione `APPEND`.",
+      "soluzione_adottata": "Il codice è stato riscritto utilizzando istruzioni separate e più classiche per garantire la massima compatibilità."
+    }
+  ],
+  "tabella_calibrazione_campi": [
+    { "modulo": "Vendite", "tabella": "VBRK", "campo": "BELNR", "conoscenza_iniziale": "belnr_v", "calibrazione_finale": "BELNR_D", "note": "" },
+    { "modulo": "Vendite", "tabella": "VBRP", "campo": "NETWR", "conoscenza_iniziale": "netwr_av", "calibrazione_finale": "NETWR_FP", "note": "" },
+    { "modulo": "Vendite", "tabella": "VBRP", "campo": "WAVWR", "conoscenza_iniziale": "wavwr_v", "calibrazione_finale": "WAVWR", "note": "" },
+    { "modulo": "Vendite", "tabella": "VBAP", "campo": "VGBEL", "conoscenza_iniziale": "vbeln_v", "calibrazione_finale": "VGBEL", "note": "" },
+    { "modulo": "Vendite", "tabella": "VBAK", "campo": "ZBD1T", "conoscenza_iniziale": "Esistente", "calibrazione_finale": "Non Esistente", "note": "Campo rimosso" },
+    { "modulo": "Vendite", "tabella": "VBAK", "campo": "INCO1", "conoscenza_iniziale": "Esistente", "calibrazione_finale": "Non Esistente", "note": "Campo rimosso" },
+    { "modulo": "Acquisti", "tabella": "EKPO", "campo": "LGORT", "conoscenza_iniziale": "lgort_e", "calibrazione_finale": "LGORT_D", "note": "" },
+    { "modulo": "Produzione", "tabella": "AFKO", "campo": "GSTRS", "conoscenza_iniziale": "gstrs", "calibrazione_finale": "CO_GSTRS", "note": "" },
+    { "modulo": "Produzione", "tabella": "AFKO", "campo": "GLTRS", "conoscenza_iniziale": "gltrs", "calibrazione_finale": "CO_GLTRS", "note": "" },
+    { "modulo": "Produzione", "tabella": "AFPO", "campo": "PSMNG", "conoscenza_iniziale": "psmng", "calibrazione_finale": "CO_PSMNG", "note": "" },
+    { "modulo": "Produzione", "tabella": "AFKO-AFPO", "campo": "Join", "conoscenza_iniziale": "su AUFPL", "calibrazione_finale": "su AUFNR", "note": "Correzione logica" },
+    { "modulo": "Controlling", "tabella": "TKA01", "campo": "BEZEI", "conoscenza_iniziale": "tka01_bezei", "calibrazione_finale": "BEZEI", "note": "" },
+    { "modulo": "Finanza", "tabella": "ACDOCA", "campo": "HSL", "conoscenza_iniziale": "hsl_d", "calibrazione_finale": "FINS_VHCUR12", "note": "" },
+    { "modulo": "Finanza", "tabella": "ACDOCA", "campo": "KSL", "conoscenza_iniziale": "ksl_d", "calibrazione_finale": "FINS_VKCUR12", "note": "" },
+    { "modulo": "Finanza", "tabella": "ACDOCA", "campo": "OSL", "conoscenza_iniziale": "osl_d", "calibrazione_finale": "FINS_VOCUR12", "note": "" },
+    { "modulo": "Finanza", "tabella": "ACDOCA", "campo": "MEBTR", "conoscenza_iniziale": "mebtr", "calibrazione_finale": "MSL", "note": "Sostituzione campo" },
+    { "modulo": "Finanza", "tabella": "ACDOCA", "campo": "MEINS", "conoscenza_iniziale": "meins", "calibrazione_finale": "RUNIT", "note": "Sostituzione campo" },
+    { "modulo": "Finanza", "tabella": "ACDOCA", "campo": "BUKRS", "conoscenza_iniziale": "bukrs", "calibrazione_finale": "RBUKRS", "note": "Sostituzione campo" },
+    { "modulo": "Finanza", "tabella": "ACDOCA", "campo": "KOSTL", "conoscenza_iniziale": "kostl", "calibrazione_finale": "RCNTR", "note": "Sostituzione campo" },
+    { "modulo": "Product Costing", "tabella": "KEPH", "campo": "ELEMT", "conoscenza_iniziale": "Esistente", "calibrazione_finale": "Non Esistente", "note": "Campo rimosso" },
+    { "modulo": "Product Costing", "tabella": "KEPH", "campo": "EL_HF", "conoscenza_iniziale": "Esistente", "calibrazione_finale": "Non Esistente", "note": "Campo rimosso" },
+    { "modulo": "Manutenzione", "tabella": "AFIH", "campo": "ILART", "conoscenza_iniziale": "ilart", "calibrazione_finale": "WARPL", "note": "Sostituzione campo" },
+    { "modulo": "Manutenzione", "tabella": "EQKT", "campo": "EQKTX", "conoscenza_iniziale": "Esistente", "calibrazione_finale": "Non Esistente", "note": "Tabella e campo rimossi" },
+    { "modulo": "Manutenzione", "tabella": "EQUI", "campo": "HEQID", "conoscenza_iniziale": "Esistente", "calibrazione_finale": "Non Esistente", "note": "Campo rimosso" }
+  ]
+}

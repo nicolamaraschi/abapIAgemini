@@ -1,0 +1,34 @@
+# Dependencies
+/node_modules
+/venv
+/nwrfc750P_17-70002755
+
+# Nested repository (should be managed as a submodule or separate dependency)
+/repository
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Backup files
+*backup.json
+*.bak
+
+# Local environment configuration
+.env
+.env.local
+.env.*.local
+setenv.js
+
+# Editor and OS specific files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Python cache
+__pycache__/
+*.pyc

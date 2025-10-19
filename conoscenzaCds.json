@@ -1,0 +1,603 @@
+{
+  "knowledgeBase": {
+    "name": "Base di Conoscenza per lo Sviluppo di CDS View in ABAP",
+    "version": "2.0",
+    "description": "Questo JSON consolida la conoscenza per la creazione di CDS View di alta qualità. Versione 2.0: Aggiunti i concetti sull'estensibilità dei modelli CDS e RAP dal Capitolo 15 del libro 'Core Data Services for ABAP'. La base di conoscenza è ora completa.",
+    "mainConcepts": [
+      {
+        "concept": "Fondamenti di Data Modeling in CDS",
+        "description": "Le basi sintattiche e concettuali per la definizione di CDS View, che rappresentano il fondamento di qualsiasi modello dati.",
+        "topics": [
+          {
+            "topic": "Sintassi di base e Tipi di Entità",
+            "details": "CDS supporta vari tipi di entità per diversi casi d'uso. La più comune e moderna è la 'View Entity' (V2).",
+            "syntax": "DEFINE VIEW ENTITY Z_ViewName AS SELECT FROM dataSource ...",
+            "bestPractice": "Utilizzare sempre le View Entity (V2) al posto del `DEFINE VIEW` (CDS V1) obsoleto per beneficiare di controlli sintattici più rigorosi e migliori performance di attivazione."
+          },
+          {
+            "topic": "Campi Chiave (Key Fields)",
+            "description": "I campi chiave identificano univocamente un record nel risultato di una CDS view. Vanno definiti usando la keyword `key` e devono essere elencati prima dei campi non-chiave.",
+            "syntax": "key field_name as AliasName",
+            "bestPractice": "La chiave deve essere la più corta possibile, includendo solo i campi strettamente necessari per l'univocità del record. Il campo mandante (`client`) è gestito automaticamente dalle View Entity e non deve essere incluso esplicitamente nella chiave."
+          },
+          {
+            "topic": "Operazioni di Cast",
+            "description": "L'operatore `CAST` viene utilizzato per convertire esplicitamente il tipo di dato di un campo o di un valore. È fondamentale per controllare il tipo di dato dei campi calcolati.",
+            "syntax": "CAST( espressione AS tipo_dato_desiderato ) AS AliasName",
+            "example": "cast( kwmeng as abap.dec(15,3) ) as Quantita",
+            "tip": "Utilizzare l'opzione `preserving type` se si vuole applicare la semantica di un data element (es. per ereditarne le etichette) senza che avvenga una conversione tecnica a livello di database, migliorando la performance."
+          },
+          {
+            "topic": "Literali Tipizzati (Typed Literals)",
+            "description": "Permettono di specificare esplicitamente il tipo di un valore costante (letterale) per evitare ambiguità e conversioni implicite non desiderate.",
+            "syntax": "abap.dec'1234.56'",
+            "bestPractice": "Usare sempre i literali tipizzati (es. `abap.char'A'`, `abap.dec'10.5'`) al posto dei literali semplici (es. `'A'`, `10.5`). Questo garantisce che il tipo di dato sia interpretato correttamente fin dall'inizio, prevenendo errori di calcolo e conversioni superflue."
+          },
+          {
+            "topic": "Espressioni CASE",
+            "description": "Implementa una logica condizionale (IF-THEN-ELSE) direttamente all'interno della definizione della vista.",
+            "syntax": "CASE field WHEN 'A' THEN 'Valore A' WHEN 'B' THEN 'Valore B' ELSE 'Altro' END as CampoCalcolato",
+            "performanceWarning": "Una clausola `CASE` senza un `ELSE` o con un `ELSE` che non copre tutti i casi può generare valori `NULL`. Inoltre, un `ELSE` incondizionato con un valore costante può creare un'espressione 'non-null preserving', che può limitare le capacità di ottimizzazione del database SAP HANA."
+          },
+          {
+            "topic": "Variabili di Sessione",
+            "description": "Variabili predefinite per accedere a informazioni del contesto di esecuzione (sessione utente).",
+            "availableVariables": [
+              { "variable": "$session.client", "description": "Mandante corrente (sy-mandt)." },
+              { "variable": "$session.system_language", "description": "Lingua di logon (sy-langu)." },
+              { "variable": "$session.system_date", "description": "Data di sistema del server applicativo (sy-datum)." },
+              { "variable": "$session.user", "description": "Utente corrente (sy-uname)." },
+              { "variable": "$session.user_date", "description": "Data corrente nel fuso orario dell'utente (sy-datlo)." }
+            ],
+            "bestPractice": "Sebbene utili, l'uso eccessivo di variabili di sessione può rendere le viste meno interpretabili e difficili da testare. Se possibile, preferire l'uso di parametri per rendere esplicite le dipendenze della vista."
+          },
+          {
+            "topic": "UNIONs",
+            "description": "Combina i set di risultati di due o più statement `SELECT`.",
+            "rules": "Tutti i `SELECT` devono avere lo stesso numero di campi, nello stesso ordine e con tipi compatibili. Le annotazioni vengono ereditate solo dal primo ramo.",
+            "types": [
+              {
+                "name": "UNION",
+                "description": "Rimuove i record duplicati dal risultato finale."
+              },
+              {
+                "name": "UNION ALL",
+                "description": "Include tutti i record, anche i duplicati. È generalmente più performante perché non richiede il confronto per eliminare i duplicati."
+              }
+            ]
+          },
+          {
+            "topic": "Parametri",
+            "description": "Rendono una CDS View più flessibile, permettendo al consumatore di passare valori di input che possono essere usati per filtrare i dati o in calcoli.",
+            "syntax": "DEFINE VIEW ENTITY Z_ViewName WITH PARAMETERS p_name : p_type ...",
+            "usage": "I parametri vengono referenziati nella vista con la sintassi `$parameters.p_name`. **Nota:** Quando una CDS View viene consumata in ABAP Open SQL, le dichiarazioni inline `@DATA(...)` per la clausola `INTO` non sono supportate in questo ambiente. È necessario dichiarare esplicitamente la tabella interna prima della `SELECT`."
+          },
+          {
+            "topic": "Funzioni di Conversione (Valuta e Quantità)",
+            "description": "Funzioni built-in essenziali per gestire correttamente importi e quantità in un contesto internazionale.",
+            "functions": [
+              {
+                "name": "CURRENCY_CONVERSION",
+                "purpose": "Converte un importo da una valuta sorgente a una di destinazione, considerando tassi di cambio e date.",
+                "mandatory_params": ["amount", "source_currency", "target_currency", "exchange_rate_date"]
+              },
+              {
+                "name": "UNIT_CONVERSION",
+                "purpose": "Converte una quantità da un'unità di misura a un'altra.",
+                "mandatory_params": ["quantity", "source_unit", "target_unit"]
+              }
+            ],
+            "errorHandling": "Il parametro `error_handling` è critico. Valori possibili sono `FAIL_ON_ERROR`, `SET_TO_NULL`, `KEEP_UNCONVERTED`. La scelta dipende dal requisito di business. **Nota:** In questo ambiente, l'uso di costanti di enumerazione come `#SET_TO_NULL` per `error_handling` potrebbe non essere supportato o richiedere una sintassi specifica. Se si riscontrano errori, provare a omettere il parametro o a cercare una sintassi alternativa."
+          }
+        ]
+      },
+      {
+        "concept": "Associazioni",
+        "description": "Le associazioni stabiliscono relazioni dirette e semantiche tra entità CDS. A differenza di un `JOIN` esplicito, un'associazione viene eseguita ('materializzata' come join) solo quando un suo campo viene effettivamente richiesto, ottimizzando le performance.",
+        "topics": [
+          {
+            "topic": "Definizione e Sintassi",
+            "syntax": "association [cardinality] to Z_TargetView as _AssocName on $projection.SourceField = _AssocName.TargetField",
+            "details": "L'associazione definisce la relazione tra la vista sorgente e una vista target. La `ON condition` specifica i campi di collegamento. L'associazione deve essere inclusa nella lista di proiezione (SELECT list) per essere esposta ai consumatori della vista.",
+            "bestPractice": "Definire sempre esplicitamente la cardinalità (es. `[0..1]`, `[1..*]`) per aumentare la leggibilità del modello e permettere all'ottimizzatore SAP HANA di creare un piano di esecuzione più efficiente. I nomi delle associazioni dovrebbero iniziare con un underscore `_` per distinguerli dai campi."
+          },
+          {
+            "topic": "Path Expressions",
+            "description": "Meccanismo per accedere ai campi di una vista associata, navigando attraverso le relazioni. La sintassi è `_AssociationName.FieldName`.",
+            "technicalDetail": "Quando un 'path expression' viene utilizzato in una `SELECT` o in una `WHERE`, il framework lo traduce in un `LEFT OUTER JOIN` implicito a runtime. L'uso di associazioni come fonte dati primaria (es. `SELECT FROM ZI_SalesOrderItem._SalesOrder`) risulta in un `INNER JOIN`."
+          },
+          {
+            "topic": "Composition (Relazioni Compositive)",
+            "description": "Un tipo speciale di associazione che modella una relazione gerarchica di dipendenza esistenziale (parent-child). La cancellazione del genitore implica la cancellazione di tutti i figli.",
+            "syntax": {
+              "parent": "DEFINE ROOT VIEW ENTITY ... composition [0..*] of Z_ChildView as _Child",
+              "child": "DEFINE VIEW ENTITY ... association to parent Z_ParentView as _Parent"
+            },
+            "rule": "L'entità radice della composizione è marcata con `DEFINE ROOT`. Ogni figlio deve definire una `association to parent`."
+          },
+          {
+            "topic": "Modellare Relazioni M:N (Many-to-Many)",
+            "description": "Per modellare una relazione M:N, la best practice è creare una terza CDS view 'di collegamento' (link table) che contiene le chiavi di entrambe le entità in relazione.",
+            "bestPractice": "Evitare di implementare relazioni M:N con un `JOIN` diretto nelle viste principali, perché questo causerebbe una moltiplicazione indesiderata dei record e renderebbe le aggregazioni errate. La vista di collegamento isola la complessità della relazione."
+          }
+        ]
+      },
+      {
+        "concept": "Annotazioni",
+        "description": "Le annotazioni arricchiscono i modelli dati CDS con metadati semantici che vengono interpretati da diversi framework (es. OData, Analytics, UI). Non modificano la logica SQL, ma ne controllano il comportamento e la presentazione.",
+        "topics": [
+          {
+            "topic": "Sintassi e Struttura",
+            "syntax": "@Annotation.subAnnotation: 'value' o @Annotation: { subAnnotation1: 'value1', subAnnotation2: 'value2' }",
+            "details": "Le annotazioni sono strutturate gerarchicamente a partire da un dominio (es. `@ObjectModel`, `@UI`, `@Analytics`). Hanno uno `scope` che ne definisce l'applicabilità (es. intestazione della vista, singolo elemento/campo, parametro). I valori possono essere booleani, stringhe, valori da un'enumerazione (preceduti da `#`) o riferimenti ad altri elementi."
+          },
+          {
+            "topic": "Logica di Propagazione",
+            "description": "Di default, le annotazioni a livello di elemento (campo/associazione) vengono propagate da una vista sottostante a quella che la consuma. Questo permette di definire la semantica una sola volta e riutilizzarla.",
+            "control": [
+              {
+                "method": "Disattivazione completa",
+                "syntax": "@Metadata.ignorePropagatedAnnotations: true",
+                "description": "A livello di intestazione della vista, impedisce l'ereditarietà di tutte le annotazioni degli elementi dalla vista sottostante."
+              },
+              {
+                "method": "Interruzione per calcolo",
+                "description": "Un'operazione di `CAST` su un campo interrompe la catena di propagazione per quel campo specifico. Il campo erediterà le annotazioni solo dal nuovo tipo di dato specificato nel cast."
+              },
+              {
+                "method": "Sovrascrittura locale",
+                "description": "Definire un'annotazione localmente su un campo sovrascrive sempre quella ereditata dalla vista sottostante."
+              }
+            ]
+          },
+          {
+            "topic": "Metadata Extensions",
+            "description": "Permettono di aggiungere o sovrascrivere annotazioni di una CDS view standard SAP senza modificarla (approccio modification-free). Questo è fondamentale per l'estensibilità in cloud.",
+            "prerequisite": "La CDS view standard deve essere stata predisposta per l'estensione, tramite l'annotazione `@Metadata.allowExtensions: true`.",
+            "syntax": "@Metadata.layer: #CUSTOMER annotate view I_StandardView with { @UI.lineItem: [{...}] CustomField; }",
+            "layering": "Le estensioni operano su layer. Il layer `#CUSTOMER` sovrascrive i layer sottostanti (es. `#PARTNER`, `#CORE`), garantendo che le personalizzazioni del cliente abbiano la precedenza."
+          },
+          {
+            "topic": "Catalogo Annotazioni Fondamentali",
+            "catalog": [
+              {
+                "name": "@AbapCatalog.sqlViewName",
+                "description": "(Obsoleto per View Entity V2) Definiva il nome della vista SQL generata nel dizionario ABAP per le CDS view V1."
+              },
+              {
+                "name": "@VDM.viewType",
+                "description": "Classifica la vista secondo il Virtual Data Model. Valori principali: `#BASIC`, `#COMPOSITE`, `#CONSUMPTION`, `#TRANSACTIONAL`."
+              },
+              {
+                "name": "@Analytics.dataCategory",
+                "description": "Specifica il ruolo della vista in scenari analitici. Valori principali: `#DIMENSION`, `#CUBE`, `#FACT`."
+              },
+              {
+                "name": "@OData.entityType.name",
+                "description": "Permette di specificare un nome esplicito per l'EntityType OData, utile per evitare conflitti di nomi quando i servizi vengono generati."
+              },
+              {
+                "name": "@UI.lineItem",
+                "description": "Definisce che un campo deve apparire come colonna in una tabella (list report) in una UI Fiori. L'attributo `position` ne determina l'ordine."
+              },
+              {
+                "name": "@UI.selectionField",
+                "description": "Definisce che un campo deve apparire come campo di filtro nell'intestazione di una UI Fiori."
+              },
+              {
+                "name": "@AccessControl.authorizationCheck",
+                "description": "Documenta e controlla come vengono applicati i controlli autorizzativi. Valori: `#CHECK` (raccomandato), `#NOT_REQUIRED`, `#MANDATORY`."
+              },
+              {
+                "name": "@ObjectModel.foreignKey.association",
+                "description": "Marca un'associazione come rappresentazione di una chiave esterna, usata dai framework per i value help e le verifiche di consistenza."
+              },
+              {
+                "name": "@ObjectModel.text.association",
+                "description": "Collega un campo (es. un ID) a un'associazione che punta a una vista contenente i suoi testi descrittivi multilingua."
+              },
+              {
+                "name": "@OData.publish: true",
+                "description": "Indica che la CDS View deve essere esposta come servizio OData. Supportata in questo ambiente."
+              },
+              {
+                "name": "@OData.url.primaryKey",
+                "description": "**Non supportata** in questo ambiente. Utilizzata per definire la chiave primaria nell'URL OData."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "concept": "Controllo degli Accessi (DCL)",
+        "description": "Il controllo degli accessi in CDS viene implementato tramite la Data Control Language (DCL). Permette di definire autorizzazioni a livello di record (instance-based authorization), filtrando i dati che un utente può visualizzare in base ai suoi profili autorizzativi.",
+        "topics": [
+          {
+            "topic": "Fondamenti e Sintassi",
+            "details": "Un controllo accessi si definisce in un file DCL separato. La regola viene definita tramite `DEFINE ROLE`. La CDS view da proteggere deve essere annotata con `@AccessControl.authorizationCheck: #CHECK` (o `#MANDATORY`).",
+            "syntax": "DEFINE ROLE Z_NomeRuolo { GRANT SELECT ON Z_CdsView WHERE (CDS_Field) = ASPECT pfcg_auth( PFCG_Object, PFCG_Field, ACTVT = '03' ); }",
+            "keyAnnotations": [
+              {
+                "name": "@MappingRole: true",
+                "description": "Indica che il ruolo CDS viene automaticamente applicato a tutti gli utenti del sistema."
+              }
+            ]
+          },
+          {
+            "topic": "Meccanismo di Funzionamento",
+            "details": "Quando un'applicazione (o una query ABAP SQL) accede a una CDS view protetta, il runtime ABAP valuta le `WHERE condition` del ruolo DCL associato in base alle autorizzazioni dell'utente corrente (PFCG). Queste condizioni vengono dinamicamente aggiunte alla clausola `WHERE` della query SQL inviata al database.",
+            "bestPractice": "L'obiettivo è spingere il controllo autorizzativo il più in basso possibile (push-down), direttamente a livello di database, per la massima efficienza. Si evita così di trasferire dati superflui all'application server per poi scartarli."
+          },
+          {
+            "topic": "Pattern di Implementazione",
+            "patterns": [
+              {
+                "name": "Controllo tramite Oggetti Autorizzativi PFCG",
+                "description": "Il metodo più comune. La clausola `ASPECT pfcg_auth` mappa un campo della CDS view a un campo di un oggetto autorizzativo standard (transazione SU21). L'accesso è garantito solo se l'utente ha un ruolo PFCG che soddisfa la condizione.",
+                "example": "`( SalesOrderType ) = ASPECT pfcg_auth( V_VBAK_AAT, AUART, ACTVT = '03' )`"
+              },
+              {
+                "name": "Ereditarietà delle Condizioni",
+                "description": "Permette a un ruolo DCL di riutilizzare le condizioni di un altro. È estremamente utile in VDM per garantire che una vista di consumo abbia le stesse autorizzazioni della vista di base sottostante.",
+                "syntax": "DEFINE ROLE Z_Role_Cons { GRANT SELECT ON Z_Cds_Cons WHERE INHERITING CONDITIONS FROM ENTITY Z_Cds_Base; }",
+                "bestPractice": "Questo pattern promuove il riuso e la consistenza, evitando di duplicare la logica autorizzativa attraverso i vari layer del VDM."
+              },
+              {
+                "name": "Uso di Path Expressions nelle DCL",
+                "description": "È possibile usare le associazioni della CDS view all'interno della DCL per basare le autorizzazioni su campi di entità correlate. Ad esempio, si può proteggere una vista di item (VBAP) basandosi sul tipo documento presente nella vista di testata (VBAK) acceduta tramite associazione.",
+                "example": "WHERE ( _SalesOrder.SalesOrderType ) = ASPECT pfcg_auth(...)"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "concept": "Modellazione Semantica dei Dati Applicativi",
+        "description": "Insieme di tecniche e annotazioni CDS per descrivere il significato di business dei dati, andando oltre il loro tipo tecnico. Questo permette ai framework (UI, Analytics) di interpretare e presentare i dati in modo intelligente e user-friendly.",
+        "topics": [
+          {
+            "topic": "Etichette dei Campi (Field Labels)",
+            "description": "Le etichette descrittive per i campi vengono determinate con una precisa gerarchia: un'annotazione `@EndUserText.label` locale ha la precedenza su quella ereditata dal data element sottostante."
+          },
+          {
+            "topic": "Semantica di Importi e Quantità",
+            "description": "È cruciale collegare formalmente i campi di importo e quantità alle rispettive valute e unità di misura per garantire calcoli e conversioni corrette.",
+            "annotations": [
+              {
+                "name": "@Semantics.amount.currencyCode: 'CurrencyField'",
+                "description": "**Obbligatoria** per i campi di tipo valuta. Annotazione da porre sul campo 'importo' per collegarlo al campo 'valuta'. Il riferimento (`'CurrencyField'`) deve essere un campo presente nella proiezione della CDS View (anche se derivato da un parametro, deve essere proiettato come campo)."
+              },
+              {
+                "name": "@Semantics.quantity.unitOfMeasure: 'UnitField'",
+                "description": "**Obbligatoria** per i campi di tipo quantità. Annotazione da porre sul campo 'quantità' per collegarlo al suo campo 'unità'."
+              }
+            ]
+          },
+          {
+            "topic": "Relazioni di Chiave Esterna (Foreign Key)",
+            "description": "Una relazione di chiave esterna viene modellata in CDS tramite un'associazione e un'annotazione specifica.",
+            "syntax": "@ObjectModel.foreignKey.association: '_AssociationName'",
+            "details": "L'annotazione viene posta sul campo della vista che agisce da chiave esterna. L'associazione specificata (`_AssociationName`) deve puntare alla vista che funge da 'check table' (o 'entity view').",
+            "bestPractice": "La vista target dovrebbe definire un `representativeKey` (`@ObjectModel.representativeKey`) per indicare qual è il suo campo chiave principale, garantendo così la coerenza della relazione."
+          },
+          {
+            "topic": "Relazioni Testuali (Text Relations)",
+            "description": "Permette di collegare un campo (solitamente un codice o un ID) al suo testo descrittivo, che può essere in una lingua specifica.",
+            "pattern": "Il pattern più robusto e comune prevede una `text view` separata (annotata con `@ObjectModel.dataCategory: #TEXT`). La vista principale si collega a questa `text view` tramite un'associazione, che viene marcata con `@ObjectModel.text.association: '_TextAssociation'` sul campo chiave."
+          },
+          {
+            "topic": "Dati Dipendenti dal Tempo (Time-Dependent Data)",
+            "description": "Per modellare dati la cui validità è limitata a un intervallo di tempo (es. condizioni di prezzo), si usano annotazioni specifiche.",
+            "annotations": [
+              {
+                "name": "@Semantics.businessDate.from: true",
+                "description": "Marca il campo che rappresenta l'inizio della validità."
+              },
+              {
+                "name": "@Semantics.businessDate.to: true",
+                "description": "Marca il campo che rappresenta la fine della validità."
+              }
+            ],
+            "rule": "Almeno uno dei due campi di data deve far parte della chiave della vista per gestire correttamente la temporalità dei record."
+          }
+        ]
+      },
+      {
+        "concept": "Virtual Data Model (VDM) di SAP S/4HANA",
+        "description": "Il VDM è l'architettura con cui SAP espone i dati di business in modo semantico, stabile e riutilizzabile. È basato su una gerarchia di CDS View che astrae la complessità delle tabelle fisiche del database.",
+        "topics": [
+          {
+            "topic": "Scopo e Principi",
+            "details": [
+              "Fornire un accesso unico e consistente ai dati per tutte le applicazioni (analitiche, transazionali, API).",
+              "Utilizzare nomi e semantiche di business comprensibili invece di nomi di campi tecnici.",
+              "Garantire stabilità e compatibilità con gli aggiornamenti futuri tramite contratti di rilascio (Lifecycle).",
+              "Sfruttare le performance di SAP HANA spingendo la logica di accesso ai dati sul database."
+            ]
+          },
+          {
+            "topic": "Architettura a Layer",
+            "description": "Il VDM è organizzato in strati (layer), ognuno con uno scopo specifico. Questa struttura promuove il riuso e la separazione delle responsabilità.",
+            "layers": [
+              {
+                "name": "Basic Interface Views",
+                "prefix": "I_",
+                "annotation": "@VDM.viewType: #BASIC",
+                "description": "Lo strato più basso, direttamente sopra le tabelle di database. Trasformano i dati grezzi in entità di business, normalizzano i campi e definiscono le associazioni di base. **Sono il punto di partenza raccomandato per qualsiasi sviluppo custom.**"
+              },
+              {
+                "name": "Composite Interface Views",
+                "prefix": "I_ (o R_ per uso ristretto)",
+                "annotation": "@VDM.viewType: #COMPOSITE",
+                "description": "Costruite sopra le viste Basic, combinano dati da più fonti per creare modelli più complessi o per scenari specifici (es. cubi analitici). Anch'esse sono pensate per il riutilizzo."
+              },
+              {
+                "name": "Consumption Views",
+                "prefix": "C_",
+                "annotation": "@VDM.viewType: #CONSUMPTION",
+                "description": "Lo strato più alto, ottimizzato per un consumo finale e specifico, come una App Fiori o una Query Analitica. **Non sono pensate per essere riutilizzate come fonte dati per altre viste.**"
+              }
+            ]
+          },
+          {
+            "topic": "Convenzioni di Nomenclatura",
+            "description": "Seguire le convenzioni di nomenclatura del VDM è fondamentale per la leggibilità e la manutenibilità.",
+            "rules": [
+              "I nomi delle viste usano prefissi per indicare il layer (I_, C_, R_, A_ per API).",
+              "I nomi dei campi usano la notazione `UpperCamelCase` e abbreviazioni standard (es. `Qty` per `Quantity`).",
+              "I campi che rappresentano un'entità hanno lo stesso nome dell'entità (es. il campo `SalesOrder` in una vista di item)."
+            ]
+          },
+          {
+            "topic": "Stabilità e Ciclo di Vita (Lifecycle)",
+            "description": "Le VDM view rilasciate da SAP sono associate a un contratto di stabilità (es. C1 - `PUBLIC_LOCAL_API`) che ne garantisce la compatibilità nel tempo. Usare solo viste rilasciate è cruciale per gli sviluppi in ambiente cloud e per ridurre i costi di manutenzione durante gli upgrade.",
+            "bestPractice": "Prima di utilizzare una vista standard SAP, verificarne sempre lo stato di rilascio ('API State' in ADT) e le 'Supported Capabilities' per assicurarsi che sia stabile e adatta allo scopo."
+          }
+        ]
+      },
+      {
+        "concept": "Modellazione per Applicazioni Analitiche",
+        "description": "Costruzione di modelli dati ottimizzati per scenari di reporting e analisi multidimensionale (OLAP), sfruttando l'Analytic Engine di SAP S/4HANA.",
+        "topics": [
+          {
+            "topic": "Concetti Chiave: Misure e Dimensioni",
+            "details": [
+              {
+                "name": "Misura (Measure)",
+                "description": "Un campo numerico che può essere aggregato (es. importo, quantità). Viene identificato dall'annotazione `@Aggregation.default` (es. `#SUM`, `#MAX`)."
+              },
+              {
+                "name": "Dimensione (Dimension)",
+                "description": "Un attributo di business usato per raggruppare, filtrare e analizzare le misure (es. cliente, prodotto, regione). Sono tutti i campi non-misura della vista. **Nota:** Alcune funzioni di aggregazione (es. `AVG`) potrebbero avere limitazioni specifiche o richiedere una sintassi molto precisa in questo ambiente, anche se provviste di alias. In caso di errori, potrebbe essere necessario semplificare l'aggregazione o cercare alternative."
+              }
+            ]
+          },
+          {
+            "topic": "Viste Analitiche (Analytical Views)",
+            "description": "La base per qualsiasi query analitica è un modello a 'Star Schema' composto da una vista centrale (Cube) e dalle sue viste di dimensione correlate.",
+            "viewTypes": [
+              {
+                "name": "Cube View",
+                "annotation": "@Analytics.dataCategory: #CUBE",
+                "purpose": "Rappresenta il 'fatto' centrale dell'analisi. Contiene le misure da aggregare e le dimensioni (come chiavi esterne) per l'analisi. Funge da fonte dati primaria per le query."
+              },
+              {
+                "name": "Dimension View",
+                "annotation": "@Analytics.dataCategory: #DIMENSION",
+                "purpose": "Fornisce gli attributi e i testi descrittivi per una specifica dimensione. Viene collegata alla Cube View tramite un'associazione di tipo Foreign Key."
+              }
+            ]
+          },
+          {
+            "topic": "Query Analitiche",
+            "description": "Sono il livello finale di consumo. Definiscono quali misure e dimensioni visualizzare, come aggregarle, filtri di default, e calcoli complessi. Vengono eseguite dall'Analytic Engine.",
+            "annotation": "@Analytics.query: true",
+            "features": [
+              {
+                "name": "Misure Calcolate e Ristrette",
+                "details": "È possibile definire nuove misure direttamente nella query tramite formule (`@AnalyticsDetails.query.formula`) o restringere una misura esistente a un sottoinsieme di dati (es. fatturato solo per una certa linea di prodotto) tramite un'espressione `CASE`."
+              },
+              {
+                "name": "Aggregazione di Eccezione (Exception Aggregation)",
+                "details": "Una tecnica potente per calcoli complessi che richiedono più livelli di aggregazione. Ad esempio, per contare il numero di clienti distinti che hanno acquistato un prodotto, l'aggregazione di eccezione prima raggruppa per cliente e poi conta i risultati. Si definisce con `@AnalyticsDetails.exceptionAggregationSteps`."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "concept": "Modellazione per Applicazioni Transazionali (ABAP RAP Model)",
+        "description": "Il modello di programmazione ABAP RESTful (RAP) è il framework standard per costruire applicazioni Fiori e API che supportano operazioni di modifica dei dati (CRUD - Create, Read, Update, Delete) in modo robusto e consistente.",
+        "topics": [
+          {
+            "topic": "Architettura di un'Applicazione RAP",
+            "details": "Un'applicazione RAP è composta da tre elementi principali: il Modello Dati, la Definizione del Comportamento e l'Implementazione del Comportamento.",
+            "components": [
+              {
+                "name": "Modello Dati (CDS Views)",
+                "description": "Una gerarchia compositiva di CDS View che rappresenta il Business Object (BO). L'entità radice è definita con `DEFINE ROOT VIEW ENTITY`."
+              },
+              {
+                "name": "Definizione del Comportamento (BDEF)",
+                "description": "Un file `.bdef` che definisce il comportamento transazionale del BO: le operazioni permesse (`create`, `update`, `delete`), le `azioni` custom, le `validazioni`, le `determinazioni` e la strategia di `lock`."
+              },
+              {
+                "name": "Implementazione del Comportamento (Behavior Pool)",
+                "description": "Una classe ABAP dove viene scritta la logica applicativa per le operazioni definite nella BDEF."
+              }
+            ]
+          },
+          {
+            "topic": "Tipi di Implementazione (Managed vs Unmanaged)",
+            "details": "RAP offre due approcci principali per l'implementazione della logica transazionale.",
+            "types": [
+              {
+                "name": "Managed (Gestito)",
+                "description": "Il framework RAP gestisce automaticamente le operazioni CRUD standard, il buffering transazionale e il salvataggio sul database. Lo sviluppatore si concentra sulla logica di business (validazioni, determinazioni, azioni). Ideale per scenari 'greenfield' (nuove applicazioni).",
+                "syntax": "managed implementation in class ZBP_... unique;"
+              },
+              {
+                "name": "Unmanaged (Non Gestito)",
+                "description": "Lo sviluppatore deve implementare manualmente tutti i gestori (handler) per le operazioni CRUD, leggendo e scrivendo sul database. È l'approccio usato per integrare logica di business preesistente (es. BAPI, function module) in un'applicazione RAP ('brownfield').",
+                "syntax": "unmanaged implementation in class ZBP_... unique;"
+              }
+            ]
+          },
+          {
+            "topic": "Logica di Business: Validazioni e Determinazioni",
+            "description": "Sono i 'ganci' (hook) principali per inserire la logica di business custom in uno scenario Managed.",
+            "hooks": [
+              {
+                "name": "Validation",
+                "description": "Una verifica eseguita prima del salvataggio (`on save`) per garantire la consistenza dei dati. Se una validazione fallisce, il salvataggio viene impedito e viene restituito un messaggio di errore all'utente."
+              },
+              {
+                "name": "Determination",
+                "description": "Logica per calcolare o derivare automaticamente dei valori in base alla modifica di altri campi. Può essere eseguita `on modify` (per un feedback immediato sull'UI) o `on save` (per calcoli finali prima del salvataggio)."
+              }
+            ]
+          },
+          {
+            "topic": "Supporto 'Draft' per UI Fiori",
+            "description": "Una funzionalità fondamentale per le UI Fiori che consente di salvare stati intermedi di un documento in tabelle 'bozza' (draft) separate, senza impattare i dati reali. Questo previene la perdita di dati, gestisce i lock in modo ottimistico e migliora l'esperienza utente.",
+            "activation": "Si abilita con una singola istruzione `with draft;` nella BDEF. Il framework gestisce automaticamente la creazione delle tabelle draft e le azioni standard (`Edit`, `Activate`, `Discard`)."
+          }
+        ]
+      },
+      {
+        "concept": "Modellazione di Gerarchie",
+        "description": "CDS fornisce meccanismi per definire e consumare dati strutturati gerarchicamente, come organigrammi o strutture di prodotto. L'approccio moderno si basa su entità di gerarchia dedicate.",
+        "topics": [
+          {
+            "topic": "Tipi di Gerarchia",
+            "types": [
+              {
+                "name": "Gerarchia Parent-Child",
+                "description": "Il tipo di gerarchia più comune, dove ogni nodo (figlio) ha una relazione diretta con un nodo superiore (genitore). Esempio: un dipendente che riporta a un manager."
+              }
+            ]
+          },
+          {
+            "topic": "CDS Hierarchies (Approccio Moderno)",
+            "description": "Un tipo di entità CDS nativa per le gerarchie, che si integra con ABAP SQL e sfrutta il motore gerarchico di SAP HANA per performance ottimali.",
+            "syntax": "DEFINE HIERARCHY Z_NomeGerarchia AS PARENT CHILD HIERARCHY( SOURCE Z_VistaRelazioni CHILD TO PARENT ASSOCIATION _Manager ... )",
+            "keyParameters": [
+              {
+                "name": "SOURCE",
+                "description": "La vista che contiene la relazione parent-child (es. una vista con i campi ID_Dipendente e ID_Manager)."
+              },
+              {
+                "name": "CHILD TO PARENT ASSOCIATION",
+                "description": "L'auto-associazione (self-association) che definisce il legame gerarchico."
+              },
+              {
+                "name": "START WHERE",
+                "description": "Una condizione che identifica i nodi radice (root) della gerarchia (es. `Manager IS INITIAL`)."
+              },
+              {
+                "name": "SIBLINGS ORDER BY",
+                "description": "Definisce l'ordine di visualizzazione dei nodi fratelli (nodi con lo stesso genitore)."
+              }
+            ]
+          },
+          {
+            "topic": "Utilizzo in ABAP SQL",
+            "description": "Le gerarchie CDS possono essere interrogate in ABAP SQL utilizzando potenti funzioni che semplificano la navigazione e l'aggregazione.",
+            "functions": [
+              {
+                "name": "HIERARCHY_DESCENDANTS",
+                "description": "Restituisce tutti i discendenti (figli, nipoti, etc.) di un dato nodo di partenza."
+              },
+              {
+                "name": "HIERARCHY_ANCESTORS",
+                "description": "Restituisce tutti gli antenati (genitore, nonno, etc.) di un dato nodo."
+              },
+              {
+                "name": "HIERARCHY_DESCENDANTS_AGGREGATE",
+                "description": "Esegue un'aggregazione (es. SUM) su una misura per tutti i discendenti di un nodo, presentando un risultato gerarchico."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "concept": "Estensibilità (Extensions)",
+        "description": "Meccanismi forniti da SAP per estendere gli oggetti standard (tabelle, CDS view, applicazioni RAP) con campi e logiche custom in modo che sia compatibile con gli aggiornamenti del sistema (upgrade-safe).",
+        "topics": [
+          {
+            "topic": "Principio di Estensibilità Stabile",
+            "details": "L'approccio moderno non modifica direttamente gli oggetti SAP, ma utilizza 'punti di estensione' stabili, rilasciati da SAP con un contratto di stabilità (C0). Questo garantisce che le estensioni continuino a funzionare dopo un upgrade.",
+            "source": ""
+          },
+          {
+            "topic": "Estendere Tabelle e CDS View con Campi Custom",
+            "steps": [
+              {
+                "step": 1,
+                "action": "SAP prepara la tabella standard",
+                "details": "SAP include nella tabella standard (es. `EKKO`) una `Structure Include` speciale, rilasciata per l'estensibilità."
+              },
+              {
+                "step": 2,
+                "action": "Il cliente estende la struttura",
+                "details": "Si crea una 'Append Structure' (o 'Type Extension') sulla `Structure Include` rilasciata da SAP e si aggiungono i campi custom (es. `ZZMyCustomField`)."
+              },
+              {
+                "step": 3,
+                "action": "SAP prepara la CDS View standard",
+                "details": "La CDS View standard (es. `I_PurchaseOrder`) viene annotata con `@Metadata.allowExtensions: true` e include un'associazione speciale e stabile, chiamata `_Extension`, che punta a una 'CDS Extension Include View'."
+              },
+              {
+                "step": 4,
+                "action": "Il cliente estende la CDS View",
+                "details": "Si crea un oggetto `CDS Extension` sulla vista standard (`EXTEND VIEW ENTITY I_PurchaseOrder WITH ...`). All'interno di questa estensione, si proiettano i campi custom accedendovi tramite l'associazione stabile: `_Extension.ZZMyCustomField`."
+              }
+            ]
+          },
+          {
+            "topic": "Estendere Applicazioni Transazionali (RAP)",
+            "details": "Anche i Business Object del modello RAP possono essere estesi. Se una `Behavior Definition` è marcata come estensibile (`extensible`), è possibile creare una `Behavior Extension` per:",
+            "capabilities": [
+              "Aggiungere campi custom e renderli modificabili.",
+              "Implementare validazioni e determinazioni specifiche per i campi custom.",
+              "Aggiungere nuove azioni custom all'oggetto di business standard."
+            ]
+          }
+        ]
+      },
+      {
+        "concept": "Specificità dell'Ambiente ABAP Ibrido e Limitazioni del Compilatore",
+        "description": "Questa sezione consolida le regole e le limitazioni specifiche dell'ambiente di sviluppo ABAP Ibrido, che hanno la precedenza sulla conoscenza generica di ABAP e CDS.",
+        "topics": [
+          {
+            "topic": "Limitazioni Open SQL in CDS Views",
+            "details": "L'interprete Open SQL in questo ambiente presenta alcune restrizioni che devono essere considerate durante la definizione delle CDS Views.",
+            "limitations": [
+              {
+                "name": "Subquery nella clausola FROM (Tabelle Derivate)",
+                "description": "Non è possibile usare una `SELECT` come fonte dati nella clausola `FROM` per tabelle derivate complesse (Es: `SELECT ... FROM ( SELECT ... ) AS derived_table.`)."
+              },
+              {
+                "name": "Decimali Letterali nelle Espressioni Aritmetiche",
+                "description": "Non è possibile usare numeri con decimali (es. `0.9`) direttamente in un'espressione aritmetica. L'operazione deve essere riespressa usando solo interi o, se necessario, il decimale deve essere convertito esplicitamente tramite `CAST` (es. `CAST( 0.5 AS abap.dec(1,1) )`)."
+              },
+              {
+                "name": "Alias 'CLIENT' non consentito",
+                "description": "L'alias `CLIENT` non può essere utilizzato per i campi, specialmente quelli derivati da `$session.client`. Utilizzare un alias diverso (es. `Mandante`)."
+              },
+              {
+                "name": "CAST da DATS a TIMS non possibile",
+                "description": "Non è possibile effettuare un `CAST` diretto da un tipo data (`DATS`) a un tipo ora (`TIMS`)."
+              }
+            ]
+          },
+          {
+            "topic": "Validità dei Campi e Nomenclatura Specifica",
+            "details": "A causa della natura ibrida dell'ambiente, la disponibilità e la nomenclatura di alcuni campi standard potrebbero differire. È fondamentale consultare il file `calibrazione campi corretti.json` per le informazioni più aggiornate.",
+            "bestPractice": "Prima di utilizzare un campo, verificare sempre la sua esistenza e la sua nomenclatura esatta nel dizionario dati del sistema e nel file `calibrazione campi corretti.json`. Se un campo standard non è disponibile, cercare un'alternativa logica. **Nota:** Campi come `cancelled` nella tabella `sflight` potrebbero non esistere o avere nomi diversi in ambienti ibridi."
+          }
+        ]
+      }
+    ]
+  }
+}
